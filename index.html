@@ -473,6 +473,8 @@ new MutationObserver(()=>{decorate($('#main'));decorate($('#modalRoot'))}).obser
 $('#menuBtn').onclick=()=>$('#drawer').classList.add('open');
 $('#drawer').onclick=e=>{if(e.target.classList.contains('shade')||e.target.tagName==='A')$('#drawer').classList.remove('open')};
 window.addEventListener('hashchange',route);
+// একই পেজের লিংকে (যেমন টেস্ট চলাকালীন "টেস্ট সেন্টার") চাপলেও পেজ নতুন করে দেখাও
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(a&&!a.hasAttribute('onclick')&&a.getAttribute('href')===(location.hash||'#home'))setTimeout(route,0)});
 let quizKey=null;
 document.addEventListener('keydown',e=>{if(quizKey)quizKey(e)});
 function route(){
