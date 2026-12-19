@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
+<meta name="referrer" content="no-referrer">
 <title>আরবি পড়া শিখি — বাংলায়</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -114,14 +115,26 @@ canvas#pad{width:100%;max-width:520px;aspect-ratio:4/3;background:#fffef5;border
 .formsrow .ar{font-size:2.6rem;display:block}
 .formsrow small{font-size:.75rem;color:var(--mut)}
 @media(max-width:380px){.opt.ar{font-size:1.8rem}.g-letters{grid-template-columns:repeat(4,1fr)}}
+.spell{font-family:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;direction:ltr;font-size:.8rem;font-weight:500;color:#7c2d12;background:#fff7ed;border:1px dashed #fdba74;border-radius:8px;padding:3px 7px;margin-top:5px;line-height:1.5;text-align:center}
+.phrase .spell,.fb .spell{text-align:left}
+.spell b{color:#9a3412}
+body.nospell .spell{display:none}
+#spBtn{background:#ffffff22;border:0;color:#fff;font-size:.85rem;font-weight:700;border-radius:10px;padding:5px 9px;cursor:pointer;font-family:inherit}
+body.nospell #spBtn{opacity:.55;text-decoration:line-through}
+.setbox{background:#f0fdfa;border-radius:12px;padding:10px;margin-top:14px;font-size:.9rem}
+.setbox label{display:block;margin:6px 0;font-weight:600}
+.setbox select{font:inherit;padding:6px;border-radius:8px;width:100%;margin-top:4px}
+#toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111827e6;color:#fff;padding:8px 16px;border-radius:20px;z-index:60;font-size:.9rem;display:none;max-width:90vw;text-align:center}
 </style>
 </head>
 <body>
 <header>
   <span class="ar">ق</span>
   <h1>আরবি পড়া শিখি — বাংলায়</h1>
+  <button id="spBtn" aria-label="বানান চালু/বন্ধ" title="বানান চালু/বন্ধ">🔤 বানান</button>
   <button id="menuBtn" aria-label="মেনু">☰</button>
 </header>
+<div id="toast"></div>
 <div id="drawer"><div class="shade"></div><nav id="drawerNav"></nav></div>
 <main id="main"></main>
 <nav id="tabbar"></nav>
@@ -227,16 +240,82 @@ function shadda(L,v){if(['ا','ع','و','ي'].includes(L.ar))return null;return{
 const strip=s=>s.replace(/[\u064B-\u0652\u0670]/g,'').replace(/[أإآ]/g,'ا');
 
 /* ======================= অডিও ======================= */
-let arVoice=null;
+let arVoice=null,curAudio=null,ttsTimer=null;
 function loadVoices(){if(!('speechSynthesis'in window))return;const v=speechSynthesis.getVoices();arVoice=v.find(x=>/^ar/i.test(x.lang))||null}
 if('speechSynthesis'in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
-function speak(t){if(!('speechSynthesis'in window))return;const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';if(arVoice)u.voice=arVoice;u.rate=.7;speechSynthesis.cancel();speechSynthesis.speak(u)}
+function toast(t,ms=2600){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>e.style.display='none',ms)}
+function audioMode(){const m=(S.opt&&S.opt.audio)||'auto';return m==='auto'?(arVoice?'device':'online'):m}
+function stopAudio(){clearTimeout(ttsTimer);if(curAudio){try{curAudio.pause()}catch(e){}curAudio=null}if('speechSynthesis'in window)speechSynthesis.cancel()}
+function speakOnline(t){
+ const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q='+encodeURIComponent(t.slice(0,190)));
+ curAudio=a;a.playbackRate=.85;
+ a.onerror=()=>toast('🔇 অডিও চালানো যায়নি — ইন্টারনেট সংযোগ দেখুন।');
+ const p=a.play();if(p&&p.catch)p.catch(()=>{})}
+function speak(t){
+ t=String(t||'').replace(/ـ/g,'').replace(/\s+/g,' ').trim();if(!t)return;
+ stopAudio();
+ if(audioMode()==='online'||!('speechSynthesis'in window))return speakOnline(t);
+ setTimeout(()=>{
+  const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';if(arVoice)u.voice=arVoice;u.rate=.7;let started=false;
+  u.onstart=()=>{started=true;clearTimeout(ttsTimer)};
+  u.onerror=e=>{if(!started&&e.error!=='interrupted'&&e.error!=='canceled'){clearTimeout(ttsTimer);speakOnline(t)}};
+  window._utt=u;speechSynthesis.resume();speechSynthesis.speak(u);
+  // ডিভাইসের ভয়েস চুপ থাকলে অনলাইন ভয়েসে চালাও
+  ttsTimer=setTimeout(()=>{if(!started){speechSynthesis.cancel();speakOnline(t)}},1500);
+ },80)}
 window.speak=speak;
+
+/* ======================= বানান (হিজ্জা) ======================= */
+const HN={};LETTERS.forEach(L=>HN[L.ar]=L.name==='হা (বড় হা)'?'বড় হা':L.name==='হা (ছোট হা)'?'ছোট হা':L.name.replace(/ \(.*\)$/,''));
+Object.assign(HN,{'أ':'হামজা','إ':'হামজা','ء':'হামজা','ؤ':'হামজা','ئ':'হামজা','آ':'আলিফ মাদ্দা','ة':'গোল তা','ى':'আলিফ মাকসূরা','ٱ':'আলিফ'});
+const MK={'\u064E':'a','\u0650':'i','\u064F':'u','\u064B':'A','\u064D':'I','\u064C':'U','\u0652':'sk','\u0651':'sd','\u0670':'da'};
+const MKN={a:'যবর',i:'যের',u:'পেশ',A:'দুই যবর',I:'দুই যের',U:'দুই পেশ'};
+function consOf(c){if('أإءؤئاٱع'.includes(c))return'';if(c==='ة')return'ত';return LBY[c]?LBY[c].bn:''}
+function spellWord(w,first){
+ const U=[];for(const ch of w){if(MK[ch]){if(U.length)U[U.length-1].m.push(MK[ch])}else if(HN[ch])U.push({c:ch,m:[]})}
+ if(!U.length)return null;
+ const segs=[],parts=[];let pv=null,wasl=false,carry='';const lastP=()=>parts.length-1;
+ U.forEach((u,i)=>{
+  const m=u.m,v=m.find(x=>MKN[x]),lv=v&&v.toLowerCase(),sk=m.includes('sk'),sd=m.includes('sd'),da=m.includes('da'),nm=HN[u.c],cn=consOf(u.c),nx=U[i+1];
+  if(u.c==='آ'){parts.push('আ-');segs.push(nm+' আ-');pv=null;return}
+  if(sd&&v){const dbl=u.c==='ي'?'য়্য':cn?cn+'্'+cn:'';let s=(dbl?dbl+VS[lv]:VL[lv])+(v!==lv?'ন':'')+(da?'-':'');
+   if(!parts.length&&wasl&&cn){carry=cn;s=cn+VS[lv]+(v!==lv?'ন':'');parts.push(s);segs.push(`${nm} তাশদীদ ${MKN[v]} ${s} (আগের শব্দের শেষে "${cn}")`);pv=v;return}
+   if(parts.length)parts[lastP()]+=s;else parts.push(s);segs.push(`${nm} তাশদীদ ${MKN[v]} ${parts[lastP()]}`);pv=v;return}
+  if(v){let s=(cn?cn+VS[lv]:VL[lv])+(v!==lv?'ন':'')+(da?'-':'');parts.push(s);segs.push(`${nm} ${MKN[v]}${da?' খাড়া যবর':''} ${s}`);pv=da?null:v;return}
+  if(da){const s=cn?cn+'া-':'আ-';parts.push(s);segs.push(`${nm} খাড়া যবর ${s}`);pv=null;return}
+  if(sk){const c=u.c==='ي'?'ই':u.c==='و'?'ও':cn||'\'';
+   if(!parts.length&&wasl){carry=c;segs.push(`${nm} জযম ${c} (আগের শব্দের সাথে মিলে)`);pv=null;return}
+   if(!parts.length)parts.push(c);else parts[lastP()]+=c;segs.push(`${nm} জযম ${parts[lastP()]}`);pv=null;return}
+  // হরকতবিহীন হরফ
+  if(!parts.length){
+   if(u.c==='ا'||u.c==='ٱ'){if(first){parts.push('আ');segs.push(`${nm} (শুরুতে) আ`)}else{wasl=true;segs.push(`${nm} চুপ (মিলিয়ে পড়ুন)`)}pv=null;return}
+   parts.push(cn);segs.push(`${nm} ${cn}`);return}
+  const p=lastP();
+  if((u.c==='ا'||u.c==='ى')&&pv==='A'){segs.push(`${nm} চুপ`);pv=null;return}
+  if((u.c==='ا'||u.c==='ى')&&pv==='a'){parts[p]+='-';segs.push(`${nm} খালি ${parts[p]}`);pv=null;return}
+  if(u.c==='ي'&&pv==='i'){parts[p]=parts[p].replace(/ি$/,'ী').replace(/ই$/,'ঈ');segs.push(`${nm} খালি ${parts[p]}`);pv=null;return}
+  if(u.c==='و'&&pv==='u'){parts[p]=parts[p].replace(/ু$/,'ূ').replace(/উ$/,'ঊ');segs.push(`${nm} খালি ${parts[p]}`);pv=null;return}
+  if(nx&&nx.m.includes('sd')){segs.push(`${nm} চুপ`);pv=null;return}
+  if(u.c==='ة'){parts[p]+='হ';segs.push(`${nm} থামলে ${parts[p]}`);pv=null;return}
+  parts[p]+=cn;segs.push(`${nm} ${parts[p]}`);pv=null;
+ });
+ return{segs,full:parts.join(''),carry}}
+function spellHTML(t){
+ t=String(t||'').replace(/ـ/g,'');
+ if(!/[\u064B-\u0652\u0670]/.test(t))return'';
+ const ws=t.split(/\s+/).filter(w=>/[\u0621-\u064A]/.test(w));
+ const R=ws.map((w,i)=>spellWord(w,i===0));
+ R.forEach((r,i)=>{if(r&&r.carry&&i>0&&R[i-1])R[i-1].full+=r.carry});
+ const lines=R.map(r=>{if(!r||!r.segs.length)return'';return r.segs.join(' · ')+(r.segs.length>1?` = <b>${esc(r.full)}</b>`:'')}).filter(Boolean);
+ return lines.length?`<div class="spell">🔤 ${lines.join('<br>')}</div>`:''}
+function decorate(root){root.querySelectorAll('.cell > .ar, .phrow').forEach(e=>{if(e.dataset.sp)return;e.dataset.sp=1;const h=spellHTML(e.textContent);if(!h)return;
+ if(e.classList.contains('phrow'))e.insertAdjacentHTML('afterend',h);else e.parentElement.insertAdjacentHTML('beforeend',h)})}
 
 /* ======================= সংরক্ষণ ======================= */
 const KEY='arabicBn_v1';
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
 S.q=S.q||{};S.sets=S.sets||{};S.final=S.final||null;S.letters=S.letters||{};
+S.opt=S.opt||{};if(S.opt.spell===undefined)S.opt.spell=true;if(!S.opt.audio)S.opt.audio='auto';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ======================= প্রশ্নব্যাংক ======================= */
@@ -357,7 +436,7 @@ function genDecode(n,seed,rev,nostat){const r=seeded(seed),out=[],seen=new Set()
 window.freshDecode=n=>{const s=Date.now()%1e9;const qs=genDecode(Math.ceil(n/2),s,false,1).concat(genDecode(Math.floor(n/2),s+77,true,1)).map((q,i)=>Object.assign(q,{id:'fresh_'+i}));runQuiz(shuffle(qs),'নতুন অজানা শব্দ')};
 buildBank();
 const bankOf=c=>BANK.filter(q=>q.cat===c);
-const voiceOK=()=>!!arVoice;
+const voiceOK=()=>!!arVoice||audioMode()==='online';
 
 /* ======================= রাউটার ======================= */
 const NAV=[
@@ -367,9 +446,21 @@ const NAV=[
 ];
 const TABS=['home','levels','letters','tests','exam'];
 function renderNav(cur){
- $('#drawerNav').innerHTML='<h3 style="margin-top:0">অধ্যায়সমূহ</h3>'+NAV.map(n=>`<a href="#${n[0]}" class="${n[0]===cur?'act':''}">${n[1]} &nbsp;${n[2]}</a>`).join('');
+ $('#drawerNav').innerHTML='<h3 style="margin-top:0">অধ্যায়সমূহ</h3>'+NAV.map(n=>`<a href="#${n[0]}" class="${n[0]===cur?'act':''}">${n[1]} &nbsp;${n[2]}</a>`).join('')
+  +`<div class="setbox"><b>⚙️ সেটিং</b>
+  <label><input type="checkbox" id="optSpell" ${S.opt.spell?'checked':''}> 🔤 বানান দেখান <small style="font-weight:400">(যেমন: বা দুই যবর বান)</small></label>
+  <label>🔊 অডিও (উচ্চারণ শোনা)<select id="optAudio">${[['auto','স্বয়ংক্রিয় (সুপারিশকৃত)'],['device','ডিভাইসের ভয়েস'],['online','অনলাইন ভয়েস (ইন্টারনেট লাগবে)']].map(o=>`<option value="${o[0]}" ${S.opt.audio===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
+  <small style="color:var(--mut)">কোনো শব্দ শোনা না গেলে "অনলাইন ভয়েস" বেছে নিন।</small>
+  <div><button class="btn sm" id="optTest">🔊 পরীক্ষা: بَ تِ أَبْ</button></div></div>`;
+ $('#optSpell').onchange=e=>setSpell(e.target.checked);
+ $('#optAudio').onchange=e=>{S.opt.audio=e.target.value;save();toast('অডিও: '+e.target.selectedOptions[0].text)};
+ $('#optTest').onclick=()=>speak('بَ تِ أَبْ');
  $('#tabbar').innerHTML=TABS.map(id=>{const n=NAV.find(x=>x[0]===id);return`<a href="#${id}" class="${id===cur?'act':''}"><span>${n[1]}</span>${n[2]}</a>`}).join('');
 }
+function setSpell(on){S.opt.spell=!!on;save();document.body.classList.toggle('nospell',!on);const c=$('#optSpell');if(c)c.checked=!!on;toast(on?'🔤 বানান চালু':'🔤 বানান বন্ধ',1500)}
+document.body.classList.toggle('nospell',!S.opt.spell);
+$('#spBtn').onclick=()=>setSpell(!S.opt.spell);
+new MutationObserver(()=>{decorate($('#main'));decorate($('#modalRoot'))}).observe(document.body,{childList:true,subtree:true});
 $('#menuBtn').onclick=()=>$('#drawer').classList.add('open');
 $('#drawer').onclick=e=>{if(e.target.classList.contains('shade')||e.target.tagName==='A')$('#drawer').classList.remove('open')};
 window.addEventListener('hashchange',route);
@@ -377,6 +468,7 @@ let quizKey=null;
 document.addEventListener('keydown',e=>{if(quizKey)quizKey(e)});
 function route(){
  quizKey=null;closeModal();
+ if(window._rec){try{window._rec.abort()}catch(e){}window._rec=null}
  const h=(location.hash||'#home').slice(1);
  const v=VIEWS[h]?h:'home';renderNav(v);
  $('#main').innerHTML='';VIEWS[v]();window.scrollTo(0,0);
@@ -412,7 +504,7 @@ VIEWS.home=()=>{
 VIEWS.letters=()=>{
  $('#main').innerHTML=`<h2>আরবি হরফ (২৮টি)</h2>
  <p>হরফে চাপ দিন — বিস্তারিত, উচ্চারণ ও রূপ দেখুন। <span class="chip">ডান থেকে বামে</span></p>
- ${voiceOK()?'':'<div class="note">🔇 আপনার ডিভাইসে আরবি ভয়েস পাওয়া যায়নি, তাই অডিও কাজ নাও করতে পারে। (Android: Settings → Text-to-speech → Arabic ভাষা ইনস্টল করুন)</div>'}
+ ${voiceOK()?'':'<div class="note">🔊 আপনার ডিভাইসে আরবি ভয়েস নেই, তাই অনলাইন ভয়েস ব্যবহার হবে (ইন্টারনেট লাগবে)। কোনো শব্দ শোনা না গেলে ☰ মেনু → সেটিং থেকে অডিও বদলান।</div>'}
  <div class="grid g-letters" dir="rtl">${LETTERS.map(L=>`<div class="lcard ${S.letters[L.ar]?'done':''}" data-l="${L.ar}"><span class="ar">${L.ar}</span><small>${L.name}</small><small>${L.lat?L.bn||'—':'—'} ${L.lat?'('+L.lat+')':''}</small></div>`).join('')}</div>
  <div class="row" style="margin-top:14px"><a class="btn" href="#tests" onclick="setTimeout(()=>startCat('letterName',10),50)">হরফ চেনার টেস্ট দিন</a></div>`;
  document.querySelectorAll('.lcard').forEach(c=>c.onclick=()=>letterModal(LBY[c.dataset.l]));
@@ -476,7 +568,7 @@ VIEWS.harakat=()=>{
  <div class="tabs" id="htabs"><button data-v="a" class="act">যবর َ</button><button data-v="i">যের ِ</button><button data-v="u">পেশ ُ</button><button data-v="all">সব একসাথে</button></div>
  <div class="cells" dir="rtl" id="hcells"></div>
  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">পড়ার অনুশীলন (বাম দিকে নয়, ডান থেকে পড়ুন)</h3>
- ${['بَ تَ ثَ جَ حَ خَ','دِ ذِ رِ زِ سِ شِ','صُ ضُ طُ ظُ عُ غُ','فَ قِ كُ لَ مِ نُ','وَ هِ يُ أَ إِ أُ','كَتَبَ — ذَهَبَ — جَلَسَ','فَتَحَ — نَصَرَ — عَلِمَ'].map(r=>`<div class="ar" style="font-size:2.1rem;text-align:center;cursor:pointer" onclick="speak('${r.replace(/ — /g,' ')}')">${r}</div>`).join('')}</div>
+ ${['بَ تَ ثَ جَ حَ خَ','دِ ذِ رِ زِ سِ شِ','صُ ضُ طُ ظُ عُ غُ','فَ قِ كُ لَ مِ نُ','وَ هِ يُ أَ إِ أُ','كَتَبَ — ذَهَبَ — جَلَسَ','فَتَحَ — نَصَرَ — عَلِمَ'] .map(r=>`<div class="ar phrow" style="font-size:2.1rem;text-align:center;cursor:pointer" onclick="speak('${r.replace(/ — /g,' ')}')">${r}</div>`).join('')}</div>
  <div class="row"><button class="btn" onclick="startCat('harakat',10)">হরকত টেস্ট</button><button class="btn out" onclick="startCat('harakatRev',10)">উল্টো টেস্ট</button></div>`;
  const draw=v=>{const vs=v==='all'?['a','i','u']:[v];$('#hcells').innerHTML=LETTERS.map(L=>vs.map(x=>cellH(syl(L,x))).join('')).join('')};
  $('#htabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#htabs button').forEach(x=>x.classList.toggle('act',x===b));draw(b.dataset.v)};draw('a');
@@ -506,8 +598,8 @@ VIEWS.words=()=>{
  $('#main').innerHTML=`<h2>শব্দ ও বাক্য পড়া</h2>
  <div class="tip">প্রথমে নিজে পড়ার চেষ্টা করুন, তারপর চাপ দিয়ে উচ্চারণ ও অর্থ দেখুন।</div>
  <div class="row" style="margin-bottom:8px"><label><input type="checkbox" id="hideAns"> উত্তর লুকান (নিজেকে যাচাই)</label></div>
- <div class="grid g-2" id="wgrid">${WORDS.map((w,i)=>`<div class="wordcard" data-i="${i}"><span class="ar">${w.ar}</span><div class="ans"><b>${w.bn}</b><small>${w.lat} — ${w.mean}</small></div></div>`).join('')}</div>
- <h3>কুরআনের ছোট বাক্য ও দোয়া</h3><div class="card" style="padding:0">${PHRASES.map(p=>`<div class="phrase" onclick="speak(this.dataset.t)" data-t="${p.ar}"><span class="ar">${p.ar}</span><div class="ans"><b>${p.bn}</b><br><small style="color:var(--mut)">${p.mean}</small></div></div>`).join('')}</div>
+ <div class="grid g-2" id="wgrid">${WORDS.map((w,i)=>`<div class="wordcard" data-i="${i}"><span class="ar">${w.ar}</span><div class="ans"><b>${w.bn}</b><small>${w.lat} — ${w.mean}</small>${spellHTML(w.ar)}</div></div>`).join('')}</div>
+ <h3>কুরআনের ছোট বাক্য ও দোয়া</h3><div class="card" style="padding:0">${PHRASES.map(p=>`<div class="phrase" onclick="speak(this.dataset.t)" data-t="${p.ar}"><span class="ar">${p.ar}</span><div class="ans"><b>${p.bn}</b><br><small style="color:var(--mut)">${p.mean}</small>${spellHTML(p.ar)}</div></div>`).join('')}</div>
  <div class="row"><button class="btn" onclick="startCat('wordRead',10)">শব্দ পড়ার টেস্ট</button><button class="btn out" onclick="startCat('phrase',10)">বাক্য টেস্ট</button></div>`;
  $('#wgrid').onclick=e=>{const c=e.target.closest('.wordcard');if(!c)return;const w=WORDS[c.dataset.i];speak(w.ar);c.querySelector('.ans').classList.remove('hide')};
  $('#hideAns').onchange=e=>document.querySelectorAll('.ans').forEach(a=>a.classList.toggle('hide',e.target.checked));
@@ -592,7 +684,7 @@ function runQuiz(qs,title,opt={}){
    if(!ok){btn.classList.add('bad');wrong.push(q)}else score++;
    if(q.cat==='decode'||q.cat==='decodeRev'){decT++;if(ok)decOk++}
    if(!q.nostat){const r=S.q[q.id]||{ok:0,no:0};ok?r.ok++:r.no++;r.last=ok?1:0;S.q[q.id]=r;save()}
-   {$('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?'✅ সঠিক!':'❌ ভুল। সঠিক উত্তর: '+esc(q.a)}<div style="font-weight:400;margin-top:4px">${esc(q.x||'')}</div></div>
+   {$('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?'✅ সঠিক!':'❌ ভুল। সঠিক উত্তর: '+esc(q.a)}<div style="font-weight:400;margin-top:4px">${esc(q.x||'')}</div>${spellHTML(q.oa?q.a:(q.big||''))}</div>
    <div style="text-align:center;margin-top:10px"><button class="btn" id="nx">${i+1<qs.length?'পরবর্তী →':'ফলাফল দেখুন'}</button></div>`;$('#nx').onclick=next;$('#nx').scrollIntoView({block:'nearest',behavior:'smooth'})}
    if(q.big&&ok)speak(q.big.replace(/ـ/g,''));
   };
@@ -680,16 +772,30 @@ VIEWS.readaloud=()=>{
  <div class="row" style="justify-content:center">${SR?'<button class="btn" id="raMic" style="font-size:1.2rem">🎤 পড়ুন</button>':''}<button class="btn sec" id="raShow">উত্তর দেখুন</button><button class="btn out" id="raNext">পরের →</button></div>
  <div id="raRes"></div><p style="color:var(--mut)">সঠিক উচ্চারণ: <b>${''}<span id="raCnt">${bn(S.spoken)}</span></b>টি</p></div>`;
  const show=()=>{$('#raW').textContent=items[k].ar;$('#raRes').innerHTML=''};
- $('#raShow').onclick=()=>{const it=items[k];$('#raRes').innerHTML=`<div class="fb ok">${esc(it.bn)} — ${esc(it.mean)}</div>`;speak(it.ar)};
- $('#raNext').onclick=()=>{k=(k+1)%items.length;show()};
- if(SR)$('#raMic').onclick=()=>{const r=new SR();r.lang='ar-SA';r.maxAlternatives=5;r.interimResults=false;
-  $('#raRes').innerHTML='<div class="fb">🎙️ শুনছি... এখন পড়ুন</div>';
-  r.onresult=e=>{const t=normAr(items[k].ar);const alts=Array.from(e.results[0]).map(a=>a.transcript);
+ $('#raShow').onclick=()=>{const it=items[k];stopRec();$('#raRes').innerHTML=`<div class="fb ok">${esc(it.bn)} — ${esc(it.mean)}${spellHTML(it.ar)}</div>`;speak(it.ar)};
+ $('#raNext').onclick=()=>{stopRec();k=(k+1)%items.length;show()};
+ let rec=null,listening=false,userStop=false,retried=false;
+ const ERR={'no-speech':'কোনো আওয়াজ শোনা যায়নি। 🎤 চেপে একটু জোরে ও স্পষ্ট করে পড়ুন।','aborted':'শোনা মাঝপথে বন্ধ হয়ে গেছে। আবার 🎤 চাপুন।','audio-capture':'মাইক্রোফোন পাওয়া যায়নি — মাইক্রোফোন সংযুক্ত আছে কিনা দেখুন।','not-allowed':'মাইক্রোফোনের অনুমতি দেওয়া হয়নি। ঠিকানার পাশের 🔒 চিহ্নে চেপে Microphone → Allow করুন।','service-not-allowed':'এই ব্রাউজারে কণ্ঠ শনাক্তকরণ বন্ধ আছে। Chrome ব্যবহার করুন।','network':'ইন্টারনেট সংযোগ লাগবে — সংযোগ দেখে আবার চেষ্টা করুন।','language-not-supported':'এই ডিভাইসে আরবি কণ্ঠ শনাক্তকরণ নেই। "উত্তর দেখুন" দিয়ে নিজে মিলিয়ে নিন।'};
+ const setBtn=()=>{const b=$('#raMic');if(b)b.textContent=listening?'⏹️ থামুন':'🎤 পড়ুন'};
+ function stopRec(){if(rec&&listening){userStop=true;try{rec.abort()}catch(e){}}}
+ function startRec(){
+  if(listening){stopRec();return}
+  stopAudio();userStop=false;
+  rec=new SR();window._rec=rec;rec.lang='ar-SA';rec.maxAlternatives=5;rec.interimResults=false;rec.continuous=false;
+  rec.onstart=()=>{listening=true;setBtn();$('#raRes').innerHTML='<div class="fb">🎙️ শুনছি... এখন পড়ুন</div>'};
+  rec.onend=()=>{listening=false;setBtn();if(window._rec===rec)window._rec=null};
+  rec.onresult=e=>{retried=false;const t=normAr(items[k].ar);const alts=Array.from(e.results[0]).map(a=>a.transcript);
    const best=Math.min(...alts.map(a=>{const n=normAr(a);return n.includes(t)?0:lev(n,t)/Math.max(t.length,1)}));
    const ok=best<=.25;if(ok){S.spoken++;save();$('#raCnt').textContent=bn(S.spoken)}
-   $('#raRes').innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?'✅ চমৎকার! সঠিক পড়েছেন।':'❌ মেলেনি, আবার চেষ্টা করুন।'}<div style="font-weight:400">শোনা গেছে: <span class="ar" style="font-size:1.4rem">${esc(alts[0]||'')}</span><br>সঠিক: ${esc(items[k].bn)}</div></div>`};
-  r.onerror=e=>$('#raRes').innerHTML=`<div class="fb bad">সমস্যা: ${esc(e.error)} — মাইক্রোফোন অনুমতি/ইন্টারনেট দেখুন।</div>`;
-  r.start()};
+   $('#raRes').innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?'✅ চমৎকার! সঠিক পড়েছেন।':'❌ মেলেনি, আবার চেষ্টা করুন।'}<div style="font-weight:400">শোনা গেছে: <span class="ar" style="font-size:1.4rem">${esc(alts[0]||'')}</span><br>সঠিক: ${esc(items[k].bn)}</div>${spellHTML(items[k].ar)}</div>`};
+  rec.onerror=e=>{
+   if(userStop){$('#raRes').innerHTML='';return}
+   // অনেক ফোনে প্রথমবার "aborted" আসে — একবার নিজে থেকে আবার চেষ্টা করি
+   if(e.error==='aborted'&&!retried){retried=true;setTimeout(startRec,500);return}
+   retried=false;$('#raRes').innerHTML=`<div class="fb bad">⚠️ ${ERR[e.error]||('সমস্যা: '+esc(e.error)+' — আবার 🎤 চাপুন।')}</div>`};
+  // উচ্চারণের অডিও পুরোপুরি থামার জন্য একটু অপেক্ষা
+  setTimeout(()=>{try{rec.start()}catch(err){listening=false;setBtn();$('#raRes').innerHTML='<div class="fb bad">⚠️ শুরু করা যায়নি — একটু পরে আবার 🎤 চাপুন।</div>'}},300)}
+ if(SR)$('#raMic').onclick=startRec;
  show();
 };
 
