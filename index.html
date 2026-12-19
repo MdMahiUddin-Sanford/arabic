@@ -274,30 +274,39 @@ function consOf(c){if('أإءؤئاٱع'.includes(c))return'';if(c==='ة')return
 function spellWord(w,first){
  const U=[];for(const ch of w){if(MK[ch]){if(U.length)U[U.length-1].m.push(MK[ch])}else if(HN[ch])U.push({c:ch,m:[]})}
  if(!U.length)return null;
- const segs=[],parts=[];let pv=null,wasl=false,carry='';const lastP=()=>parts.length-1;
+ const segs=[],parts=[];let pv=null,wasl=false,carry='',cur=null;const lastP=()=>parts.length-1;
+ // কায়দা পদ্ধতি: হরকতওয়ালা হরফ + পরের জযম/তাশদীদ হরফ একসাথে — "হামজা বা যবর আব"
+ const rend=c=>{segs[c.i]=`${c.names.join(' ')} ${c.lab} ${c.snd}`};
+ const closeC=u=>u.c==='ي'?'ই':u.c==='و'?'ও':consOf(u.c)||'\'';
  U.forEach((u,i)=>{
   const m=u.m,v=m.find(x=>MKN[x]),lv=v&&v.toLowerCase(),sk=m.includes('sk'),sd=m.includes('sd'),da=m.includes('da'),nm=HN[u.c],cn=consOf(u.c),nx=U[i+1];
+  const pc=cur;cur=null;
   if(u.c==='آ'){parts.push('আ-');segs.push(nm+' আ-');pv=null;return}
-  if(sd&&v){const dbl=u.c==='ي'?'য়্য':cn?cn+'্'+cn:'';let s=(dbl?dbl+VS[lv]:VL[lv])+(v!==lv?'ন':'')+(da?'-':'');
+  if(sd&&v&&pc&&parts.length){const c=closeC(u);pc.names.push(nm);if(u.c==='ي'&&/[িই]$/.test(pc.snd))pc.snd=pc.snd.replace(/ি$/,'ী').replace(/ই$/,'ঈ');else pc.snd+=c;rend(pc);
+   const dbl=u.c==='ي'?'য়্য':u.c==='و'?'ওয়':cn?cn+'্'+cn:'';parts[lastP()]+=(dbl?dbl+VS[lv]:VL[lv])+(v!==lv?'ন':'')+(da?'-':'');
+   const s2=(cn?cn+VS[lv]:VL[lv])+(v!==lv?'ন':'')+(da?'-':'');
+   cur={i:segs.length,names:[nm],lab:MKN[v],snd:s2};segs.push('');rend(cur);pv=v;return}
+  if(sd&&v){const dbl=u.c==='ي'?'য়্য':u.c==='و'?'ওয়':cn?cn+'্'+cn:'';let s=(dbl?dbl+VS[lv]:VL[lv])+(v!==lv?'ন':'')+(da?'-':'');
    if(!parts.length&&wasl&&cn){carry=cn;s=cn+VS[lv]+(v!==lv?'ন':'');parts.push(s);segs.push(`${nm} তাশদীদ ${MKN[v]} ${s} (আগের শব্দের শেষে "${cn}")`);pv=v;return}
    if(parts.length)parts[lastP()]+=s;else parts.push(s);segs.push(`${nm} তাশদীদ ${MKN[v]} ${parts[lastP()]}`);pv=v;return}
-  if(v){let s=(cn?cn+VS[lv]:VL[lv])+(v!==lv?'ন':'')+(da?'-':'');parts.push(s);segs.push(`${nm} ${MKN[v]}${da?' খাড়া যবর':''} ${s}`);pv=da?null:v;return}
+  if(v){let s=(cn?cn+VS[lv]:VL[lv])+(v!==lv?'ন':'')+(da?'-':'');parts.push(s);if(v===lv){cur={i:segs.length,names:[nm],lab:MKN[v]+(da?' খাড়া যবর':''),snd:s};segs.push('');rend(cur)}else segs.push(`${nm} ${MKN[v]}${da?' খাড়া যবর':''} ${s}`);pv=da?null:v;return}
   if(da){const s=cn?cn+'া-':'আ-';parts.push(s);segs.push(`${nm} খাড়া যবর ${s}`);pv=null;return}
+  const mdd=pv&&!v&&!sd&&!da&&parts.length&&(((u.c==='ا'||u.c==='ى')&&pv==='a')||(u.c==='ي'&&pv==='i')||(u.c==='و'&&pv==='u'));
+  if(mdd){const p=lastP(),f=s=>pv==='a'?s+'-':pv==='i'?s.replace(/ি$/,'ী').replace(/ই$/,'ঈ'):s.replace(/ু$/,'ূ').replace(/উ$/,'ঊ');
+   parts[p]=f(parts[p]);segs.push(`${nm} খালি ${pc?f(pc.snd):parts[p]}`);pv=null;return}
   if(sk){const c=u.c==='ي'?'ই':u.c==='و'?'ও':cn||'\'';
    if(!parts.length&&wasl){carry=c;segs.push(`${nm} জযম ${c} (আগের শব্দের সাথে মিলে)`);pv=null;return}
+   if(pc&&parts.length){parts[lastP()]+=c;pc.names.push(nm);pc.snd+=c;rend(pc);cur=pc;pv=null;return}
    if(!parts.length)parts.push(c);else parts[lastP()]+=c;segs.push(`${nm} জযম ${parts[lastP()]}`);pv=null;return}
   // হরকতবিহীন হরফ
   if(!parts.length){
-   if(u.c==='ا'||u.c==='ٱ'){if(first){parts.push('আ');segs.push(`${nm} (শুরুতে) আ`)}else{wasl=true;segs.push(`${nm} চুপ (মিলিয়ে পড়ুন)`)}pv=null;return}
+   if(u.c==='ا'||u.c==='ٱ'){if(first){parts.push('আ');if(nx&&nx.c==='ل'&&nx.m.includes('sk')){cur={i:segs.length,names:[nm],lab:'যবর',snd:'আ'};segs.push('');rend(cur)}else segs.push(`${nm} (শুরুতে) আ`)}else{wasl=true;segs.push(`${nm} চুপ (মিলিয়ে পড়ুন)`)}pv=null;return}
    parts.push(cn);segs.push(`${nm} ${cn}`);return}
   const p=lastP();
   if((u.c==='ا'||u.c==='ى')&&pv==='A'){segs.push(`${nm} চুপ`);pv=null;return}
-  if((u.c==='ا'||u.c==='ى')&&pv==='a'){parts[p]+='-';segs.push(`${nm} খালি ${parts[p]}`);pv=null;return}
-  if(u.c==='ي'&&pv==='i'){parts[p]=parts[p].replace(/ি$/,'ী').replace(/ই$/,'ঈ');segs.push(`${nm} খালি ${parts[p]}`);pv=null;return}
-  if(u.c==='و'&&pv==='u'){parts[p]=parts[p].replace(/ু$/,'ূ').replace(/উ$/,'ঊ');segs.push(`${nm} খালি ${parts[p]}`);pv=null;return}
   if(nx&&nx.m.includes('sd')){segs.push(`${nm} চুপ`);pv=null;return}
   if(u.c==='ة'){parts[p]+='হ';segs.push(`${nm} থামলে ${parts[p]}`);pv=null;return}
-  parts[p]+=cn;segs.push(`${nm} ${parts[p]}`);pv=null;
+  parts[p]+=cn;if(pc&&cn){pc.names.push(nm);pc.snd+=cn;rend(pc);cur=pc;pv=null;return}segs.push(`${nm} ${parts[p]}`);pv=null;
  });
  return{segs,full:parts.join(''),carry}}
 function spellHTML(t){
