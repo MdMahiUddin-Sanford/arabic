@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>আরবি পড়া শিখি — বাংলায়</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--pri:#0f766e;--pri2:#14b8a6;--bg:#f4f7f6;--card:#fff;--txt:#1f2937;--mut:#6b7280;--ok:#16a34a;--bad:#dc2626;--warn:#f59e0b;--rad:14px;--ar:'Amiri','Noto Naskh Arabic','Scheherazade New','Traditional Arabic','Arabic Typesetting',serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:'Hind Siliguri','Noto Sans Bengali','Vrinda',system-ui,sans-serif;background:var(--bg);color:var(--txt);font-size:16px;line-height:1.6;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+.ar{font-family:var(--ar);direction:rtl;unicode-bidi:isolate;line-height:1.9}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px #0003}
+header h1{font-size:1.1rem;margin:0;flex:1}
+header .ar{font-size:1.5rem;line-height:1}
+#menuBtn{background:#ffffff22;border:0;color:#fff;font-size:1.3rem;border-radius:10px;padding:4px 12px;cursor:pointer}
+#drawer{position:fixed;inset:0;z-index:40;display:none}
+#drawer.open{display:block}
+#drawer .shade{position:absolute;inset:0;background:#0006}
+#drawer nav{position:absolute;right:0;top:0;bottom:0;width:min(290px,82vw);background:#fff;padding:16px;overflow:auto;padding-top:calc(16px + env(safe-area-inset-top))}
+#drawer nav a{display:block;padding:11px 12px;border-radius:10px;color:var(--txt);text-decoration:none;font-weight:600}
+#drawer nav a.act,#drawer nav a:hover{background:#ccfbf1;color:var(--pri)}
+#tabbar{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#fff;border-top:1px solid #e5e7eb;display:flex;padding-bottom:env(safe-area-inset-bottom)}
+#tabbar a{flex:1;text-align:center;padding:7px 2px;font-size:.72rem;color:var(--mut);text-decoration:none;font-weight:600}
+#tabbar a span{display:block;font-size:1.3rem;line-height:1.2}
+#tabbar a.act{color:var(--pri)}
+main{max-width:900px;margin:0 auto;padding:14px}
+h2{font-size:1.35rem;margin:6px 0 10px;color:#115e59}
+h3{font-size:1.1rem;margin:16px 0 8px}
+.card{background:var(--card);border-radius:var(--rad);padding:14px;margin-bottom:14px;box-shadow:0 1px 4px #0001}
+.note{background:#fef9c3;border-left:4px solid var(--warn);padding:10px 12px;border-radius:10px;margin:10px 0}
+.tip{background:#ecfeff;border-left:4px solid var(--pri2);padding:10px 12px;border-radius:10px;margin:10px 0}
+.grid{display:grid;gap:10px}
+.g-letters{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
+.g-2{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.lcard{background:#fff;border-radius:12px;text-align:center;padding:8px 4px;box-shadow:0 1px 3px #0002;cursor:pointer;border:2px solid transparent;user-select:none}
+.lcard:active{transform:scale(.96)}
+.lcard .ar{font-size:2.4rem;display:block;line-height:1.5}
+.lcard small{display:block;font-size:.8rem;color:var(--mut);line-height:1.3}
+.lcard.done{border-color:#99f6e4}
+.btn{display:inline-block;background:var(--pri);color:#fff;border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;margin:3px}
+.btn.sec{background:#e5e7eb;color:var(--txt)}
+.btn.sm{padding:6px 11px;font-size:.88rem;border-radius:10px}
+.btn.out{background:#fff;color:var(--pri);border:2px solid var(--pri)}
+.btn:disabled{opacity:.5}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tbl{width:100%;border-collapse:collapse;font-size:.95rem}
+.tbl th,.tbl td{border-bottom:1px solid #eee;padding:6px 4px;text-align:center}
+.tbl th{background:#f0fdfa;font-size:.85rem}
+.tbl td.ar{font-size:1.9rem}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.cell{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:6px;text-align:center;cursor:pointer}
+.cell .ar{font-size:2rem;display:block;line-height:1.6}
+.cell small{display:block;font-size:.82rem;color:#374151;line-height:1.25}
+.cell small.lat{color:var(--mut);font-size:.72rem}
+.chip{display:inline-block;padding:2px 10px;border-radius:20px;background:#ccfbf1;color:#115e59;font-size:.8rem;font-weight:700}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.tabs button{flex:none;border:0;background:#e5e7eb;border-radius:20px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button.act{background:var(--pri);color:#fff}
+.modal{position:fixed;inset:0;z-index:50;background:#0007;display:flex;align-items:flex-end;justify-content:center}
+.modal .box{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.modal{align-items:center}.modal .box{border-radius:20px}}
+.bigar{font-family:var(--ar);direction:rtl;font-size:5rem;text-align:center;line-height:1.7}
+/* quiz */
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;color:var(--mut)}
+.pbar{height:8px;background:#e5e7eb;border-radius:8px;overflow:hidden;margin:6px 0 12px}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--pri2));transition:width .3s}
+.qprompt{font-weight:700;font-size:1.1rem;text-align:center}
+.qbig{font-family:var(--ar);direction:rtl;text-align:center;font-size:clamp(3rem,16vw,5.5rem);line-height:1.6;margin:4px 0}
+.qbig.txt{font-family:inherit;direction:ltr;font-size:1.5rem;font-weight:700;line-height:1.4;margin:16px 0}
+.qbig.long{font-size:clamp(1.8rem,8vw,3rem)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{background:#fff;border:2px solid #d1d5db;border-radius:14px;padding:12px 8px;font:inherit;font-size:1.05rem;cursor:pointer;min-height:64px;color:var(--txt)}
+.opt.ar{font-family:var(--ar);font-size:2.1rem;line-height:1.4;padding:4px}
+.opt.wide{grid-column:1/-1}
+.opt.ok{border-color:var(--ok);background:#dcfce7}
+.opt.bad{border-color:var(--bad);background:#fee2e2}
+.opt:disabled{cursor:default}
+.fb{margin-top:12px;padding:10px 12px;border-radius:12px;font-weight:600}
+.fb.ok{background:#dcfce7;color:#14532d}.fb.bad{background:#fee2e2;color:#7f1d1d}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;margin-top:8px}
+.set{border:1px solid #d1d5db;background:#fff;border-radius:10px;padding:6px 2px;font:inherit;font-size:.82rem;cursor:pointer;line-height:1.2}
+.set b{display:block;font-size:.95rem}
+.set.p{background:#dcfce7;border-color:#86efac}.set.f{background:#fef3c7;border-color:#fcd34d}
+.catcard summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.catcard summary::-webkit-details-marker{display:none}
+.mini{height:6px;background:#e5e7eb;border-radius:6px;overflow:hidden;margin-top:6px}
+.mini i{display:block;height:100%;background:var(--ok)}
+.stat{display:flex;gap:10px;flex-wrap:wrap}
+.stat div{flex:1;min-width:120px;background:#f0fdfa;border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.5rem;color:var(--pri)}
+canvas#pad{width:100%;max-width:520px;aspect-ratio:4/3;background:#fffef5;border:2px dashed #cbd5e1;border-radius:14px;touch-action:none;display:block;margin:8px auto}
+.builderOut{font-family:var(--ar);direction:rtl;font-size:3.5rem;text-align:center;min-height:90px;background:#f8fafc;border-radius:12px;line-height:1.6}
+.kb{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;direction:rtl}
+.kb button{font-family:var(--ar);font-size:1.5rem;padding:4px 0;border-radius:8px;border:1px solid #d1d5db;background:#fff;cursor:pointer}
+.kb button.mk{background:#f0fdfa}
+.cert{border:6px double #0f766e;border-radius:18px;padding:22px;text-align:center;background:linear-gradient(#fff,#f0fdfa)}
+.wordcard{background:#fff;border-radius:12px;padding:10px;box-shadow:0 1px 3px #0002;text-align:center;cursor:pointer}
+.wordcard .ar{font-size:2.1rem;display:block}
+.wordcard small{display:block;color:var(--mut);font-size:.8rem;line-height:1.3}
+.phrase{padding:12px;border-bottom:1px solid #eee;cursor:pointer}
+.phrase .ar{font-size:1.9rem;display:block;text-align:right}
+.hide{display:none!important}
+.step{display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:12px;margin-bottom:8px;box-shadow:0 1px 3px #0001;text-decoration:none;color:var(--txt)}
+.step .n{width:38px;height:38px;flex:none;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.step p{margin:0;font-size:.85rem;color:var(--mut)}
+.formsrow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.formsrow div{background:#f0fdfa;border-radius:10px;padding:4px}
+.formsrow .ar{font-size:2.6rem;display:block}
+.formsrow small{font-size:.75rem;color:var(--mut)}
+@media(max-width:380px){.opt.ar{font-size:1.8rem}.g-letters{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <span class="ar">ق</span>
+  <h1>আরবি পড়া শিখি — বাংলায়</h1>
+  <button id="menuBtn" aria-label="মেনু">☰</button>
+</header>
+<div id="drawer"><div class="shade"></div><nav id="drawerNav"></nav></div>
+<main id="main"></main>
+<nav id="tabbar"></nav>
+<div id="modalRoot"></div>
+
+<script>
+/* ======================= ডেটা ======================= */
+const LETTERS=[
+{ar:'ا',an:'ألف',name:'আলিফ',bn:'',lat:'',vl:1,join:0,sh:0,tip:'নিজের কোনো আওয়াজ নেই। হরকত পেলে (হামযা রূপে أ / إ) আ, ই, উ পড়া হয়; আর জবরের পরে বসে টেনে পড়ার (মাদ্দ) কাজ করে।'},
+{ar:'ب',an:'باء',name:'বা',bn:'ব',lat:'b',join:1,sh:0,tip:'দুই ঠোঁট মিলিয়ে — বাংলা "ব"। নিচে ১টি নুকতা।'},
+{ar:'ت',an:'تاء',name:'তা',bn:'ত',lat:'t',join:1,sh:1,tip:'জিহ্বার আগা উপরের দাঁতের গোড়ায় — নরম "ত"। উপরে ২টি নুকতা।'},
+{ar:'ث',an:'ثاء',name:'ছা',bn:'ছ',lat:'th',join:1,sh:1,tip:'জিহ্বার আগা উপরের দাঁতের মাথায় ছুঁয়ে নরম শিস — ইংরেজি think-এর "th"। উপরে ৩টি নুকতা।'},
+{ar:'ج',an:'جيم',name:'জীম',bn:'জ',lat:'j',join:1,sh:0,tip:'জিহ্বার মাঝখান তালুতে লাগিয়ে — "জ"। পেটের ভেতরে ১টি নুকতা।'},
+{ar:'ح',an:'حاء',name:'হা (বড় হা)',bn:'হ',lat:'ḥ',join:1,sh:0,tip:'গলার মাঝখান থেকে চাপা, ফিসফিসে "হ"। নুকতা নেই।'},
+{ar:'خ',an:'خاء',name:'খা',bn:'খ',lat:'kh',join:1,sh:0,tip:'গলার উপরের অংশ থেকে খসখসে "খ"। উপরে ১টি নুকতা।'},
+{ar:'د',an:'دال',name:'দাল',bn:'দ',lat:'d',join:0,sh:1,tip:'জিহ্বার আগা উপরের দাঁতের গোড়ায় — নরম "দ"। পরের হরফের সাথে জোড়া লাগে না।'},
+{ar:'ذ',an:'ذال',name:'যাল',bn:'য',lat:'dh',join:0,sh:1,tip:'জিহ্বার আগা দাঁতের মাথায় — ইংরেজি this-এর "th"। উপরে ১টি নুকতা।'},
+{ar:'ر',an:'راء',name:'রা',bn:'র',lat:'r',join:0,sh:1,tip:'জিহ্বার আগা তালুতে — "র"। পরের হরফের সাথে জোড়া লাগে না।'},
+{ar:'ز',an:'زاي',name:'যা (যায়)',bn:'য',lat:'z',join:0,sh:1,tip:'ইংরেজি "z"-এর মতো শিসযুক্ত। উপরে ১টি নুকতা।'},
+{ar:'س',an:'سين',name:'সীন',bn:'স',lat:'s',join:1,sh:1,tip:'পাতলা শিসযুক্ত "স"। তিনটি দাঁত, নুকতা নেই।'},
+{ar:'ش',an:'شين',name:'শীন',bn:'শ',lat:'sh',join:1,sh:1,tip:'"শ"। উপরে ৩টি নুকতা।'},
+{ar:'ص',an:'صاد',name:'সোয়াদ',bn:'স',lat:'ṣ',join:1,sh:1,tip:'মোটা ও ভারী "স" — মুখ ভরে উচ্চারণ।'},
+{ar:'ض',an:'ضاد',name:'দোয়াদ',bn:'দ্ব',lat:'ḍ',join:1,sh:1,tip:'জিহ্বার পাশ উপরের মাড়ির দাঁতে লাগিয়ে মোটা "দ"। উপরে ১টি নুকতা।'},
+{ar:'ط',an:'طاء',name:'ত্বোয়া',bn:'ত্ব',lat:'ṭ',join:1,sh:1,tip:'মোটা ও ভারী "ত"। নুকতা নেই।'},
+{ar:'ظ',an:'ظاء',name:'যোয়া',bn:'য',lat:'ẓ',join:1,sh:1,tip:'মোটা "য" — জিহ্বার আগা দাঁতের মাথায়। উপরে ১টি নুকতা।'},
+{ar:'ع',an:'عين',name:'আইন',bn:'',lat:'ʿ',vl:1,join:1,sh:0,tip:'গলার মাঝখান থেকে চাপা "আ"। নুকতা নেই।'},
+{ar:'غ',an:'غين',name:'গাইন',bn:'গ',lat:'gh',join:1,sh:0,tip:'গলার উপর থেকে গড়গড়ে "গ"। উপরে ১টি নুকতা।'},
+{ar:'ف',an:'فاء',name:'ফা',bn:'ফ',lat:'f',join:1,sh:0,tip:'নিচের ঠোঁটের ভেতরের দিক উপরের দাঁতে — ইংরেজি "f"। উপরে ১টি নুকতা।'},
+{ar:'ق',an:'قاف',name:'ক্বফ',bn:'ক্ব',lat:'q',join:1,sh:0,tip:'জিহ্বার একদম গোড়া থেকে মোটা "ক"। উপরে ২টি নুকতা।'},
+{ar:'ك',an:'كاف',name:'কাফ',bn:'ক',lat:'k',join:1,sh:0,tip:'জিহ্বার গোড়ার একটু সামনে থেকে পাতলা "ক"।'},
+{ar:'ل',an:'لام',name:'লাম',bn:'ল',lat:'l',join:1,sh:1,tip:'"ল"।'},
+{ar:'م',an:'ميم',name:'মীম',bn:'ম',lat:'m',join:1,sh:0,tip:'দুই ঠোঁট মিলিয়ে "ম"।'},
+{ar:'ن',an:'نون',name:'নূন',bn:'ন',lat:'n',join:1,sh:1,tip:'"ন"। উপরে ১টি নুকতা।'},
+{ar:'و',an:'واو',name:'ওয়াও',bn:'ওয়',lat:'w',join:0,sh:0,tip:'ঠোঁট গোল করে "ওয়"। পরের হরফের সাথে জোড়া লাগে না।'},
+{ar:'ه',an:'هاء',name:'হা (ছোট হা)',bn:'হ',lat:'h',join:1,sh:0,tip:'গলার একদম নিচ থেকে হালকা "হ"।'},
+{ar:'ي',an:'ياء',name:'ইয়া',bn:'ইয়',lat:'y',join:1,sh:0,tip:'"ইয়"। নিচে ২টি নুকতা।'}
+];
+const LBY={};LETTERS.forEach((L,i)=>{L.i=i;LBY[L.ar]=L});
+const SIMILAR=[['ب','ت','ث','ن','ي'],['ج','ح','خ'],['د','ذ'],['ر','ز','و'],['س','ش'],['ص','ض'],['ط','ظ'],['ع','غ'],['ف','ق'],['ك','ل'],['ه','ة']];
+const WORDS=[
+['كَتَبَ','কাতাবা','kataba','লিখেছে'],['ذَهَبَ','যাহাবা','dhahaba','গিয়েছে'],['جَلَسَ','জালাসা','jalasa','বসেছে'],['خَلَقَ','খালাক্বা','khalaqa','সৃষ্টি করেছেন'],
+['فَتَحَ','ফাতাহা','fataḥa','খুলেছে'],['نَصَرَ','নাসারা','naṣara','সাহায্য করেছে'],['عَلِمَ','আলিমা','ʿalima','জেনেছে'],['سَمِعَ','সামিআ','samiʿa','শুনেছে'],
+['قَرَأَ','ক্বারাআ','qaraʾa','পড়েছে'],['دَخَلَ','দাখালা','dakhala','প্রবেশ করেছে'],['خَرَجَ','খারাজা','kharaja','বের হয়েছে'],['شَكَرَ','শাকারা','shakara','কৃতজ্ঞতা জানিয়েছে'],
+['صَدَقَ','সাদাক্বা','ṣadaqa','সত্য বলেছে'],['رَجَعَ','রাজাআ','rajaʿa','ফিরে এসেছে'],['أَكَلَ','আকালা','akala','খেয়েছে'],['قَلَمٌ','ক্বালামুন','qalamun','কলম'],
+['بَابٌ','বা-বুন','bābun','দরজা'],['كِتَابٌ','কিতা-বুন','kitābun','বই'],['نُورٌ','নূ-রুন','nūrun','আলো'],['رَبٌّ','রব্বুন','rabbun','প্রতিপালক'],
+['بَيْتٌ','বাইতুন','baytun','ঘর'],['مَسْجِدٌ','মাসজিদুন','masjidun','মসজিদ'],['صَلَاةٌ','সালা-তুন','ṣalātun','নামাজ'],['سَمَاءٌ','সামা-উন','samāʾun','আকাশ'],
+['أَرْضٌ','আরদ্বুন','arḍun','পৃথিবী / মাটি'],['شَمْسٌ','শামসুন','shamsun','সূর্য'],['قَمَرٌ','ক্বামারুন','qamarun','চাঁদ'],['مَاءٌ','মা-উন','māʾun','পানি'],
+['عِلْمٌ','ইলমুন','ʿilmun','জ্ঞান'],['دِينٌ','দী-নুন','dīnun','দ্বীন / ধর্ম'],['يَوْمٌ','ইয়াওমুন','yawmun','দিন'],['لَيْلٌ','লাইলুন','laylun','রাত'],
+['وَلَدٌ','ওয়ালাদুন','waladun','ছেলে / সন্তান'],['أُمٌّ','উম্মুন','ummun','মা'],['أَبٌ','আবুন','abun','বাবা'],['أَخٌ','আখুন','akhun','ভাই'],
+['جَنَّةٌ','জান্নাতুন','jannatun','জান্নাত / বাগান'],['نَارٌ','না-রুন','nārun','আগুন'],['قَلْبٌ','ক্বালবুন','qalbun','হৃদয়'],['حَمْدٌ','হামদুন','ḥamdun','প্রশংসা'],
+['سَلَامٌ','সালা-মুন','salāmun','শান্তি'],['كَرِيمٌ','কারী-মুন','karīmun','সম্মানিত / দানশীল'],['عَظِيمٌ','আযী-মুন','ʿaẓīmun','মহান'],['رَسُولٌ','রাসূ-লুন','rasūlun','রাসূল / বার্তাবাহক'],
+['كَبِيرٌ','কাবী-রুন','kabīrun','বড়'],['صَغِيرٌ','সগী-রুন','ṣaghīrun','ছোট'],['جَمِيلٌ','জামী-লুন','jamīlun','সুন্দর'],['طَعَامٌ','ত্বআ-মুন','ṭaʿāmun','খাবার'],
+['صَبْرٌ','সবরুন','ṣabrun','ধৈর্য'],['ذِكْرٌ','যিকরুন','dhikrun','স্মরণ'],['فَجْرٌ','ফাজরুন','fajrun','ভোর'],['مَلِكٌ','মালিকুন','malikun','রাজা'],
+['مَلَكٌ','মালাকুন','malakun','ফেরেশতা'],['بَحْرٌ','বাহরুন','baḥrun','সমুদ্র'],['شَجَرَةٌ','শাজারাতুন','shajaratun','গাছ'],['وَرَقَةٌ','ওয়ারাক্বাতুন','waraqatun','পাতা / কাগজ'],
+['تُفَّاحٌ','তুফফা-হুন','tuffāḥun','আপেল'],['غَفُورٌ','গাফূ-রুন','ghafūrun','ক্ষমাশীল'],['رَحِيمٌ','রাহী-মুন','raḥīmun','পরম দয়ালু'],['هُدًى','হুদান','hudan','পথনির্দেশ'],
+['مُسْلِمٌ','মুসলিমুন','muslimun','মুসলিম'],['إِسْلَامٌ','ইসলা-মুন','islāmun','ইসলাম'],['ثَوْبٌ','ছাওবুন','thawbun','কাপড়'],['ظِلٌّ','যিল্লুন','ẓillun','ছায়া'],
+['ضَيْفٌ','দ্বাইফুন','ḍayfun','মেহমান'],['زَيْتٌ','যাইতুন','zaytun','তেল'],['خُبْزٌ','খুবযুন','khubzun','রুটি'],['حُبٌّ','হুব্বুন','ḥubbun','ভালোবাসা'],
+['سُكَّرٌ','সুক্কারুন','sukkarun','চিনি'],['لَبَنٌ','লাবানুন','labanun','দুধ'],['عَيْنٌ','আইনুন','ʿaynun','চোখ'],['يَدٌ','ইয়াদুন','yadun','হাত'],
+['رَأْسٌ','রা\'সুন','raʾsun','মাথা'],['أُذُنٌ','উযুনুন','udhunun','কান'],['فَمٌ','ফামুন','famun','মুখ'],['بِنْتٌ','বিনতুন','bintun','মেয়ে'],
+['طَالِبٌ','ত্বা-লিবুন','ṭālibun','ছাত্র'],['مُعَلِّمٌ','মুআল্লিমুন','muʿallimun','শিক্ষক'],['مَدْرَسَةٌ','মাদরাসাতুন','madrasatun','বিদ্যালয়'],['قُرْآنٌ','ক্বুরআ-নুন','qurʾānun','কুরআন']
+].map(w=>({ar:w[0],bn:w[1],lat:w[2],mean:w[3]}));
+const PHRASES=[
+['بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ','বিসমিল্লা-হির রাহমা-নির রাহী-ম','পরম করুণাময় অসীম দয়ালু আল্লাহর নামে'],
+['الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ','আলহামদু লিল্লা-হি রব্বিল আ-লামী-ন','সমস্ত প্রশংসা জগতসমূহের প্রতিপালক আল্লাহর'],
+['الرَّحْمَٰنِ الرَّحِيمِ','আর-রাহমা-নির রাহী-ম','পরম করুণাময়, অসীম দয়ালু'],
+['مَالِكِ يَوْمِ الدِّينِ','মা-লিকি ইয়াওমিদ্দী-ন','বিচার দিনের মালিক'],
+['إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ','ইয়্যা-কা না\'বুদু ওয়া ইয়্যা-কা নাসতাঈ-ন','আমরা শুধু তোমারই ইবাদত করি ও তোমারই সাহায্য চাই'],
+['اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ','ইহদিনাস সিরা-ত্বাল মুসতাক্বী-ম','আমাদের সরল পথ দেখাও'],
+['قُلْ هُوَ اللَّهُ أَحَدٌ','ক্বুল হুওয়াল্লা-হু আহাদ','বলো, তিনিই আল্লাহ, এক'],
+['اللَّهُ الصَّمَدُ','আল্লা-হুস সামাদ','আল্লাহ অমুখাপেক্ষী'],
+['سُبْحَانَ اللَّهِ','সুবহা-নাল্লা-হ','আল্লাহ পবিত্র'],
+['اللَّهُ أَكْبَرُ','আল্লা-হু আকবার','আল্লাহ সবচেয়ে বড়'],
+['لَا إِلَٰهَ إِلَّا اللَّهُ','লা- ইলা-হা ইল্লাল্লা-হ','আল্লাহ ছাড়া কোনো উপাস্য নেই'],
+['أَسْتَغْفِرُ اللَّهَ','আসতাগফিরুল্লা-হ','আমি আল্লাহর কাছে ক্ষমা চাই'],
+['السَّلَامُ عَلَيْكُمْ','আসসালা-মু আলাইকুম','আপনাদের উপর শান্তি বর্ষিত হোক'],
+['جَزَاكَ اللَّهُ خَيْرًا','জাযা-কাল্লা-হু খাইরান','আল্লাহ আপনাকে উত্তম প্রতিদান দিন'],
+['رَبِّ زِدْنِي عِلْمًا','রব্বি যিদনী ইলমা-','হে আমার রব, আমার জ্ঞান বাড়িয়ে দাও']
+].map(p=>({ar:p[0],bn:p[1],mean:p[2]}));
+
+/* ======================= সহায়ক ======================= */
+const $=s=>document.querySelector(s);
+const BND='০১২৩৪৫৬৭৮৯';const bn=n=>String(n).replace(/\d/g,d=>BND[d]);
+const H={a:'\u064E',i:'\u0650',u:'\u064F',sk:'\u0652',sd:'\u0651',an:'\u064B',in:'\u064D',un:'\u064C'};
+const VS={a:'া',i:'ি',u:'ু'},VL={a:'আ',i:'ই',u:'উ'},VN={a:'যবর (ফাতহা)',i:'যের (কাসরা)',u:'পেশ (দাম্মা)'};
+const TAT='ـ';
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function seeded(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function sshuffle(a,seed){const r=seeded(seed);a=a.slice();for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function forms(L){const c=L.ar;if(!L.join)return{iso:c,ini:c,med:TAT+c,fin:TAT+c};return{iso:c,ini:c+TAT,med:TAT+c+TAT,fin:TAT+c}}
+const POSN={iso:'একা (আলাদা)',ini:'শুরুতে',med:'মাঝখানে',fin:'শেষে'};
+const lbl=x=>x.bn+' ('+x.lat+')';
+function base(L,v){return L.ar==='ا'?(v==='i'?'إ':'أ'):L.ar}
+function syl(L,v){return{ar:base(L,v)+H[v],bn:L.vl?VL[v]:L.bn+VS[v],lat:L.lat+v}}
+function madd(L,v){let ar;if(L.ar==='ا')ar=v==='a'?'آ':v==='i'?'إِي':'أُو';else ar=L.ar+H[v]+{a:'ا',i:'ي',u:'و'}[v];
+ return{ar,bn:L.vl?{a:'আ-',i:'ঈ',u:'ঊ'}[v]:L.bn+{a:'া-',i:'ী',u:'ূ'}[v],lat:L.lat+{a:'ā',i:'ī',u:'ū'}[v]}}
+function tanw(L,v){if(L.ar==='ا')return null;return{ar:L.ar+{a:H.an,i:H.in,u:H.un}[v]+(v==='a'?'ا':''),bn:(L.vl?VL[v]:L.bn+VS[v])+'ন',lat:L.lat+v+'n'}}
+const PRE={a:'أَ',i:'إِ',u:'أُ'};
+function sukun(L,v){if(L.ar==='ا'||L.ar==='ع')return null;if((L.ar==='و'||L.ar==='ي')&&v!=='a')return null;
+ const b=L.ar==='و'?'আও':L.ar==='ي'?'আই':VL[v]+L.bn+'্';return{ar:PRE[v]+L.ar+H.sk,bn:b,lat:v+L.lat}}
+function shadda(L,v){if(['ا','ع','و','ي'].includes(L.ar))return null;return{ar:'أَ'+L.ar+H.sd+H[v],bn:'আ'+L.bn[0]+'্'+L.bn+VS[v],lat:'a'+L.lat+L.lat+v}}
+const strip=s=>s.replace(/[\u064B-\u0652\u0670]/g,'').replace(/[أإآ]/g,'ا');
+
+/* ======================= অডিও ======================= */
+let arVoice=null;
+function loadVoices(){if(!('speechSynthesis'in window))return;const v=speechSynthesis.getVoices();arVoice=v.find(x=>/^ar/i.test(x.lang))||null}
+if('speechSynthesis'in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function speak(t){if(!('speechSynthesis'in window))return;const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';if(arVoice)u.voice=arVoice;u.rate=.7;speechSynthesis.cancel();speechSynthesis.speak(u)}
+window.speak=speak;
+
+/* ======================= সংরক্ষণ ======================= */
+const KEY='arabicBn_v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+S.q=S.q||{};S.sets=S.sets||{};S.final=S.final||null;S.letters=S.letters||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ======================= প্রশ্নব্যাংক ======================= */
+const CATS=[
+ {id:'letterName',t:'হরফ দেখে নাম',ic:'🔤',g:'হরফ'},
+ {id:'nameLetter',t:'নাম শুনে/দেখে হরফ',ic:'🅰️',g:'হরফ'},
+ {id:'similar',t:'কাছাকাছি দেখতে হরফ (নুকতা)',ic:'🔍',g:'হরফ'},
+ {id:'formLetter',t:'রূপ দেখে হরফ চেনা',ic:'🧩',g:'রূপ'},
+ {id:'formPos',t:'রূপটি শব্দের কোথায়?',ic:'📍',g:'রূপ'},
+ {id:'joinRule',t:'জোড়া লাগে কি না',ic:'🔗',g:'রূপ'},
+ {id:'harakat',t:'হরকত পড়া',ic:'َ',g:'হরকত'},
+ {id:'harakatRev',t:'উচ্চারণ থেকে আরবি খোঁজা',ic:'🔁',g:'হরকত'},
+ {id:'tanween',t:'তানভীন',ic:'ً',g:'নিয়ম'},
+ {id:'madd',t:'মাদ্দ (টেনে পড়া)',ic:'〰️',g:'নিয়ম'},
+ {id:'sukun',t:'সুকুন / জযম',ic:'ْ',g:'নিয়ম'},
+ {id:'shadda',t:'তাশদীদ',ic:'ّ',g:'নিয়ম'},
+ {id:'shamsi',t:'শামসি ও কামারি হরফ',ic:'☀️',g:'নিয়ম'},
+ {id:'wordRead',t:'শব্দ পড়া',ic:'📖',g:'শব্দ'},
+ {id:'wordRev',t:'উচ্চারণ দেখে শব্দ খোঁজা',ic:'🔎',g:'শব্দ'},
+ {id:'wordMean',t:'শব্দের অর্থ',ic:'💡',g:'শব্দ'},
+ {id:'wordFirst',t:'শব্দের প্রথম হরফ',ic:'⏮️',g:'শব্দ'},
+ {id:'wordLast',t:'শব্দের শেষ হরফ',ic:'⏭️',g:'শব্দ'},
+ {id:'phrase',t:'বাক্য / আয়াত পড়া',ic:'🕌',g:'শব্দ'},
+ {id:'decode',t:'অজানা শব্দ পড়া (ডিকোড)',ic:'🧠',g:'অজানা শব্দ'},
+ {id:'decodeRev',t:'উচ্চারণ থেকে অজানা শব্দ',ic:'🔐',g:'অজানা শব্দ'},
+ {id:'listen',t:'শুনে চিনুন (অডিও)',ic:'🔊',g:'অডিও',voice:1}
+];
+const CATBY={};CATS.forEach(c=>CATBY[c.id]=c);
+
+function mkOpts(correct,near,all,n=4){
+ const out=[correct],seen=new Set([correct]);
+ for(const x of shuffle(near)){if(out.length>=Math.min(n,3))break;if(!seen.has(x)){seen.add(x);out.push(x)}}
+ for(const x of shuffle(all)){if(out.length>=n)break;if(!seen.has(x)){seen.add(x);out.push(x)}}
+ return out;
+}
+function simOf(L){const g=SIMILAR.find(g=>g.includes(L.ar));return g?g.filter(x=>x!==L.ar&&LBY[x]).map(x=>LBY[x]):[]}
+
+let BANK=[];
+function buildBank(){
+ const B=[],cnt={};
+ const add=q=>{cnt[q.cat]=(cnt[q.cat]||0)+1;q.id=q.cat+'_'+cnt[q.cat];B.push(q)};
+ const names=LETTERS.map(L=>L.name),ars=LETTERS.map(L=>L.ar);
+ LETTERS.forEach(L=>{
+  const sim=simOf(L);
+  add({cat:'letterName',p:'এই হরফটির নাম কী?',big:L.ar,o:mkOpts(L.name,sim.map(x=>x.name),names),a:L.name,x:`${L.ar} = ${L.name} — ${L.tip}`});
+  add({cat:'nameLetter',p:`"${L.name}" কোনটি?`,bigT:L.name,o:mkOpts(L.ar,sim.map(x=>x.ar),ars),a:L.ar,oa:1,x:`${L.name} = ${L.ar}`});
+  add({cat:'listen',p:'শুনুন — কোন হরফের নাম বলা হলো?',say:L.an,o:mkOpts(L.ar,sim.map(x=>x.ar),ars),a:L.ar,oa:1,x:`${L.ar} = ${L.name}`});
+  add({cat:'joinRule',p:'এই হরফ কি পরের হরফের সাথে জোড়া লাগে?',big:L.ar,o:['হ্যাঁ, জোড়া লাগে','না, জোড়া লাগে না'],a:L.join?'হ্যাঁ, জোড়া লাগে':'না, জোড়া লাগে না',x:L.join?`${L.name} দুই দিকেই জোড়া লাগে।`:`${L.name} — ا د ذ ر ز و এই ৬টি হরফ পরের হরফের সাথে জোড়া লাগে না।`,keep:1});
+  if(L.ar!=='ا')add({cat:'shamsi',p:`الـ + ${L.name}: "ل" কি উচ্চারিত হবে?`,big:'ال'+L.ar,o:['হ্যাঁ — ল পড়া হবে (কামারি)','না — ল নীরব, তাশদীদ হবে (শামসি)'],a:L.sh?'না — ল নীরব, তাশদীদ হবে (শামসি)':'হ্যাঁ — ল পড়া হবে (কামারি)',x:L.sh?`${L.ar} শামসি হরফ: যেমন الشَّمْس = আশশামস্`:`${L.ar} কামারি হরফ: যেমন الْقَمَر = আলক্বামার্`,keep:1});
+  const F=forms(L);
+  const fk=L.join?['ini','med','fin']:['fin'];
+  fk.forEach(k=>add({cat:'formLetter',p:`এটি কোন হরফের ${POSN[k]} রূপ?`,big:F[k],o:mkOpts(L.ar,sim.map(x=>x.ar),ars),a:L.ar,oa:1,x:`${F[k]} হলো ${L.name} (${L.ar})-এর ${POSN[k]} রূপ`}));
+  if(L.join)['iso','ini','med','fin'].forEach(k=>add({cat:'formPos',p:'এই রূপটি শব্দের কোথায় বসে?',big:F[k],o:Object.values(POSN),a:POSN[k],x:`${F[k]} = ${POSN[k]}। টানা দাগ (ـ) যেদিকে, সেদিকে অন্য হরফ জোড়া লাগে।`,keep:1}));
+ });
+ // similar
+ SIMILAR.forEach(g=>{const ls=g.filter(x=>LBY[x]).map(x=>LBY[x]);if(ls.length<2)return;
+  ls.forEach(L=>{['ini','med','fin','iso'].forEach(k=>{const F=forms(L);if(!L.join&&(k==='ini'||k==='med'))return;
+   add({cat:'similar',p:`নুকতা খেয়াল করুন: এটি কোন হরফ?`,big:F[k],o:mkOpts(L.name,ls.filter(x=>x!==L).map(x=>x.name),names),a:L.name,x:`${F[k]} = ${L.name}। ${L.tip}`})})})});
+ // syllable categories
+ const V=['a','i','u'];
+ const pool=(fn)=>{const it=[];LETTERS.forEach(L=>V.forEach(v=>{const s=fn(L,v);if(s)it.push(Object.assign(s,{L,v,label:lbl(s)}))}));return it};
+ const P={harakat:pool(syl),madd:pool(madd),tanween:pool(tanw),sukun:pool(sukun),shadda:pool(shadda)};
+ const fwd=(cat,items,extraNear,pr,ex)=>items.forEach(s=>{
+   const near=items.filter(t=>t!==s&&(t.L===s.L||(t.v===s.v&&simOf(s.L).includes(t.L)))).map(t=>t.label);
+   if(extraNear){const e=extraNear.find(t=>t.L===s.L&&t.v===s.v);if(e)near.push(e.label)}
+   add({cat,p:pr,big:s.ar,o:mkOpts(s.label,near,items.map(t=>t.label)),a:s.label,x:`${s.ar} = ${s.label}। ${ex(s)}`})});
+ fwd('harakat',P.harakat,null,'কীভাবে পড়বেন?',s=>`${s.L.name} + ${VN[s.v]}`);
+ P.harakat.forEach(s=>{const near=P.harakat.filter(t=>t!==s&&(t.L===s.L||(t.v===s.v&&simOf(s.L).includes(t.L)))).map(t=>t.ar);
+  add({cat:'harakatRev',p:'কোনটি পড়লে এই উচ্চারণ হয়?',bigT:s.label,o:mkOpts(s.ar,near,P.harakat.map(t=>t.ar)),a:s.ar,oa:1,x:`${s.label} = ${s.ar} (${s.L.name} + ${VN[s.v]})`});
+  add({cat:'listen',p:'শুনুন — কোনটি উচ্চারণ করা হলো?',say:s.ar,o:mkOpts(s.ar,near,P.harakat.map(t=>t.ar)),a:s.ar,oa:1,x:`${s.ar} = ${s.label}`})});
+ fwd('madd',P.madd,P.harakat,'টেনে পড়া — কীভাবে পড়বেন?',s=>`${VN[s.v]}-এর পরে ${s.v==='a'?'আলিফ (ا)':s.v==='i'?'সাকিন ইয়া (ي)':'সাকিন ওয়াও (و)'} → ১ আলিফ (২ হরকত) পরিমাণ টানুন।`);
+ P.madd.forEach(s=>{const sh=P.harakat.find(t=>t.L===s.L&&t.v===s.v);
+  add({cat:'madd',p:'কোনটি টেনে (লম্বা করে) পড়তে হয়?',bigT:s.label,o:mkOpts(s.ar,[sh.ar],P.madd.filter(t=>t.L===s.L).map(t=>t.ar)),a:s.ar,oa:1,x:`${s.ar} লম্বা; ${sh.ar} ছোট।`})});
+ fwd('tanween',P.tanween,P.harakat,'তানভীন — কীভাবে পড়বেন?',s=>`দুই ${VN[s.v].split(' ')[0]} = শেষে "ন" (নূন সাকিন) যোগ হয়।`);
+ fwd('sukun',P.sukun,null,'সুকুন — কীভাবে পড়বেন?',s=>`সুকুনওয়ালা হরফ আগের হরফের সাথে মিলিয়ে থেমে পড়া হয়।`);
+ fwd('shadda',P.shadda,null,'তাশদীদ — কীভাবে পড়বেন?',s=>`তাশদীদ (ّ) মানে হরফটি দুইবার: প্রথমবার সুকুনসহ, পরেরবার হরকতসহ।`);
+ // words
+ const wl=WORDS.map(w=>w.bn+' ('+w.lat+')');
+ WORDS.forEach((w,i)=>{
+  const near=WORDS.filter(x=>x!==w&&strip(x.ar)[0]===strip(w.ar)[0]).map(x=>x.bn+' ('+x.lat+')');
+  add({cat:'wordRead',p:'শব্দটি পড়ুন:',big:w.ar,long:1,o:mkOpts(wl[i],near,wl),a:wl[i],x:`${w.ar} = ${w.bn} — অর্থ: ${w.mean}`});
+  add({cat:'wordRev',p:'কোন শব্দটির উচ্চারণ এটি?',bigT:wl[i],o:mkOpts(w.ar,WORDS.filter(x=>x!==w&&strip(x.ar).length===strip(w.ar).length).map(x=>x.ar),WORDS.map(x=>x.ar)),a:w.ar,oa:1,x:`${wl[i]} = ${w.ar} (${w.mean})`});
+  add({cat:'wordMean',p:'শব্দটির অর্থ কী?',big:w.ar,long:1,o:mkOpts(w.mean,[],WORDS.map(x=>x.mean)),a:w.mean,x:`${w.ar} (${w.bn}) = ${w.mean}`});
+  const s=strip(w.ar),f=LBY[s[0]],l=LBY[s[s.length-1]];
+  if(f)add({cat:'wordFirst',p:'এই শব্দের প্রথম হরফ (ডান দিক থেকে) কোনটি?',big:w.ar,long:1,o:mkOpts(f.ar,simOf(f).map(x=>x.ar),ars),a:f.ar,oa:1,x:`আরবি ডান থেকে বামে পড়া হয়। ${w.ar}-এর প্রথম হরফ ${f.ar} (${f.name})`});
+  if(l)add({cat:'wordLast',p:'এই শব্দের শেষ হরফ (বাম দিকে) কোনটি?',big:w.ar,long:1,o:mkOpts(l.ar,simOf(l).map(x=>x.ar),ars),a:l.ar,oa:1,x:`${w.ar}-এর শেষ হরফ ${l.ar} (${l.name})`});
+ });
+ PHRASES.forEach(p=>add({cat:'phrase',p:'বাক্যটি কীভাবে পড়বেন?',big:p.ar,long:1,o:mkOpts(p.bn,[],PHRASES.map(x=>x.bn)),a:p.bn,wide:1,x:`${p.bn} — অর্থ: ${p.mean}`}));
+ genDecode(150,7001,false).forEach(add);
+ genDecode(100,9103,true).forEach(add);
+ BANK=B;
+}
+
+/* ===== অজানা (কৃত্রিম) শব্দ — মুখস্থ নয়, সত্যিকারের পড়া যাচাই ===== */
+const DEC_L=LETTERS.filter(L=>!L.vl&&L.ar!=='و'&&L.ar!=='ي');
+function pw(spec){let ar='',b='',lt='';
+ spec.forEach(s=>{const L=DEC_L[s.l];const x=s.t==='m'?madd(L,s.v):syl(L,s.v);ar+=x.ar;b+=x.bn;lt+=x.lat;
+  if(s.t==='c'){const C=DEC_L[s.c];ar+=C.ar+H.sk;b+=C.bn+'্';lt+=C.lat}});
+ return{ar,bn:b,lat:lt,label:b+' ('+lt+')'}}
+function mutate(spec,r){const s=spec.map(x=>Object.assign({},x));const k=r()*s.length|0,m=r()*3|0;
+ if(m===0){const vs=['a','i','u'].filter(v=>v!==s[k].v);s[k].v=vs[r()*2|0]}
+ else if(m===1){const sim=simOf(DEC_L[s[k].l]).filter(x=>DEC_L.includes(x));const p=sim.length&&r()<.7?sim[r()*sim.length|0]:DEC_L[r()*DEC_L.length|0];s[k].l=DEC_L.indexOf(p)}
+ else s[k].t=s[k].t==='s'?'m':'s';
+ return s}
+function genDecode(n,seed,rev,nostat){const r=seeded(seed),out=[],seen=new Set();let guard=0;
+ while(out.length<n&&guard++<n*20){
+  const len=2+(r()*2|0),spec=[];
+  for(let j=0;j<len;j++){const t=r();spec.push({l:r()*DEC_L.length|0,v:['a','i','u'][r()*3|0],t:j===len-1?(t<.4?'c':t<.6?'m':'s'):(t<.25?'c':t<.5?'m':'s'),c:r()*DEC_L.length|0})}
+  const w=pw(spec);if(seen.has(w.ar))continue;seen.add(w.ar);
+  const ds=[],dl=new Set([w.label]);let g=0;
+  while(ds.length<3&&g++<40){const d=pw(mutate(r()<.3?mutate(spec,r):spec,r));if(!dl.has(d.label)&&d.ar!==w.ar){dl.add(d.label);ds.push(d)}}
+  if(ds.length<3)continue;
+  const ex='এটি অভিধানের শব্দ নয় — শুধু হরফ + হরকত দেখে পড়ার দক্ষতা যাচাই। ভাঙলে: '+spec.map(s=>pw([s]).bn).join(' + ');
+  out.push(rev?{cat:'decodeRev',p:'অজানা শব্দ: কোনটি পড়লে এই উচ্চারণ হয়?',bigT:w.label,o:[w.ar].concat(ds.map(d=>d.ar)),a:w.ar,oa:1,x:`${w.label} = ${w.ar}। `+ex,nostat}
+   :{cat:'decode',p:'অজানা শব্দ — হরকত দেখে পড়ুন:',big:w.ar,long:1,o:[w.label].concat(ds.map(d=>d.label)),a:w.label,x:`${w.ar} = ${w.label}। `+ex,nostat});
+ }
+ return out}
+window.freshDecode=n=>{const s=Date.now()%1e9;const qs=genDecode(Math.ceil(n/2),s,false,1).concat(genDecode(Math.floor(n/2),s+77,true,1)).map((q,i)=>Object.assign(q,{id:'fresh_'+i}));runQuiz(shuffle(qs),'নতুন অজানা শব্দ')};
+buildBank();
+const bankOf=c=>BANK.filter(q=>q.cat===c);
+const voiceOK=()=>!!arVoice;
+
+/* ======================= রাউটার ======================= */
+const NAV=[
+ ['home','🏠','হোম'],['levels','📈','লেভেল'],['letters','ا','হরফ'],['forms','🧩','হরফের রূপ'],['harakat','َ','হরকত'],
+ ['rules','📐','নিয়ম'],['words','📖','শব্দ ও বাক্য'],['write','✍️','লেখা অনুশীলন'],['readaloud','🎤','পড়ে শোনান'],
+ ['tests','📝','টেস্ট'],['exam','🎓','চূড়ান্ত পরীক্ষা'],['progress','📊','অগ্রগতি']
+];
+const TABS=['home','levels','letters','tests','exam'];
+function renderNav(cur){
+ $('#drawerNav').innerHTML='<h3 style="margin-top:0">অধ্যায়সমূহ</h3>'+NAV.map(n=>`<a href="#${n[0]}" class="${n[0]===cur?'act':''}">${n[1]} &nbsp;${n[2]}</a>`).join('');
+ $('#tabbar').innerHTML=TABS.map(id=>{const n=NAV.find(x=>x[0]===id);return`<a href="#${id}" class="${id===cur?'act':''}"><span>${n[1]}</span>${n[2]}</a>`}).join('');
+}
+$('#menuBtn').onclick=()=>$('#drawer').classList.add('open');
+$('#drawer').onclick=e=>{if(e.target.classList.contains('shade')||e.target.tagName==='A')$('#drawer').classList.remove('open')};
+window.addEventListener('hashchange',route);
+let quizKey=null;
+document.addEventListener('keydown',e=>{if(quizKey)quizKey(e)});
+function route(){
+ quizKey=null;closeModal();
+ const h=(location.hash||'#home').slice(1);
+ const v=VIEWS[h]?h:'home';renderNav(v);
+ $('#main').innerHTML='';VIEWS[v]();window.scrollTo(0,0);
+}
+
+/* ======================= ভিউ ======================= */
+const VIEWS={};
+function stats(){
+ const total=BANK.filter(q=>!CATBY[q.cat].voice||voiceOK()).length;
+ const mastered=Object.keys(S.q).filter(id=>S.q[id].ok>0).length;
+ const att=Object.values(S.q).reduce((a,b)=>a+b.ok+b.no,0),ok=Object.values(S.q).reduce((a,b)=>a+b.ok,0);
+ return{total,mastered,att,acc:att?Math.round(ok*100/att):0};
+}
+VIEWS.home=()=>{
+ const st=stats();
+ $('#main').innerHTML=`
+ <div class="card" style="text-align:center">
+  <div class="ar" style="font-size:2.4rem">اِقْرَأْ</div>
+  <h2 style="margin:0">স্বাগতম! আরবি পড়া শিখুন ধাপে ধাপে</h2>
+  <p>২৮টি হরফ → হরফের রূপ → হরকত → নিয়ম → শব্দ → বাক্য। প্রতিটি ধাপে অনুশীলন আর <b>${bn(BANK.length)}+ প্রশ্নের</b> টেস্ট।</p>
+  <div class="stat"><div><b>${bn(st.mastered)}</b>সঠিক উত্তর দেওয়া প্রশ্ন</div><div><b>${bn(st.total)}</b>মোট প্রশ্ন</div><div><b>${bn(st.acc)}%</b>নির্ভুলতা</div></div>
+  <div class="pbar" style="margin-top:12px"><i style="width:${st.total?st.mastered*100/st.total:0}%"></i></div>
+ </div>
+ <div class="tip">📱 মোবাইলে <b>"Add to Home screen"</b> করে অ্যাপের মতো ব্যবহার করতে পারেন। আপনার অগ্রগতি এই ডিভাইসেই সংরক্ষিত থাকে।</div>
+ <a class="btn" href="#levels" style="display:block;text-align:center;font-size:1.1rem;margin-bottom:12px">📈 লেভেল ধরে শুরু করুন (সুপারিশকৃত)</a>
+ <h3>শেখার পথ</h3>
+ ${[['letters','আরবি হরফ (২৮টি)','নাম, উচ্চারণ, মাখরাজ ও নুকতা'],['forms','হরফের রূপ','শুরু, মাঝ, শেষ ও একা — জোড়া লাগার নিয়ম, লিখে দেখুন'],['harakat','হরকত','যবর, যের, পেশ দিয়ে পড়া'],['rules','নিয়মাবলি','তানভীন, সুকুন, তাশদীদ, মাদ্দ, আলিফ-লাম'],['words','শব্দ ও বাক্য','৮০টি শব্দ ও কুরআনের ছোট বাক্য'],['write','লেখা অনুশীলন','আঙুল দিয়ে হরফ লিখুন'],['readaloud','পড়ে শোনান','মাইক্রোফোনে পড়ুন, ডিভাইস মিলিয়ে দেখবে'],['tests','টেস্ট সেন্টার','শত শত প্রশ্ন + অসীম অজানা শব্দ'],['exam','চূড়ান্ত পরীক্ষা','সব লেভেল + অজানা শব্দে ৮০% — আরবি পড়া নিশ্চিত!']]
+ .map((s,i)=>`<a class="step" href="#${s[0]}"><div class="n">${bn(i+1)}</div><div><b>${s[1]}</b><p>${s[2]}</p></div></a>`).join('')}
+ <div class="card"><h3 style="margin-top:0">আরবি সম্পর্কে ৫টি মূল কথা</h3>
+ <ol><li>আরবি লেখা হয় <b>ডান থেকে বামে</b>।</li><li>হরফ মোট <b>২৮টি</b>; বড়-ছোট হাতের অক্ষর নেই।</li><li>প্রায় সব হরফ পাশাপাশি <b>জোড়া লাগে</b>, তাই অবস্থান অনুযায়ী রূপ বদলায়।</li><li>স্বরধ্বনি বোঝাতে হরফের উপরে/নিচে ছোট চিহ্ন বসে — এদের বলে <b>হরকত</b>।</li><li>অনেক হরফের পার্থক্য শুধু <b>নুকতা</b> (বিন্দু)-তে — নুকতা গুনে পড়ুন।</li></ol></div>`;
+};
+
+VIEWS.letters=()=>{
+ $('#main').innerHTML=`<h2>আরবি হরফ (২৮টি)</h2>
+ <p>হরফে চাপ দিন — বিস্তারিত, উচ্চারণ ও রূপ দেখুন। <span class="chip">ডান থেকে বামে</span></p>
+ ${voiceOK()?'':'<div class="note">🔇 আপনার ডিভাইসে আরবি ভয়েস পাওয়া যায়নি, তাই অডিও কাজ নাও করতে পারে। (Android: Settings → Text-to-speech → Arabic ভাষা ইনস্টল করুন)</div>'}
+ <div class="grid g-letters" dir="rtl">${LETTERS.map(L=>`<div class="lcard ${S.letters[L.ar]?'done':''}" data-l="${L.ar}"><span class="ar">${L.ar}</span><small>${L.name}</small><small>${L.lat?L.bn||'—':'—'} ${L.lat?'('+L.lat+')':''}</small></div>`).join('')}</div>
+ <div class="row" style="margin-top:14px"><a class="btn" href="#tests" onclick="setTimeout(()=>startCat('letterName',10),50)">হরফ চেনার টেস্ট দিন</a></div>`;
+ document.querySelectorAll('.lcard').forEach(c=>c.onclick=()=>letterModal(LBY[c.dataset.l]));
+};
+function letterModal(L){
+ S.letters[L.ar]=1;save();speak(L.an);
+ const F=forms(L);
+ const demo=L.join?L.ar+L.ar+L.ar:'ب'+L.ar+'ب'+L.ar;
+ const sim=simOf(L);
+ openModal(`<div class="row" style="justify-content:space-between"><b style="font-size:1.2rem">${L.name}</b><button class="btn sec sm" onclick="closeModal()">✕</button></div>
+ <div class="bigar" onclick="speak('${L.an}')">${L.ar}</div>
+ <p style="text-align:center;margin-top:-10px">উচ্চারণ: <b>${L.vl?(L.ar==='ا'?'আ / ই / উ (হরকত অনুযায়ী)':'গলা থেকে আ / ই / উ'):L.bn}</b> ${L.lat?'('+L.lat+')':''} <button class="btn sm" onclick="speak('${L.an}')">🔊</button></p>
+ <div class="tip">${L.tip}</div>
+ <h3>চার রূপ</h3>
+ <div class="formsrow" dir="rtl">${['iso','ini','med','fin'].map(k=>`<div><span class="ar">${F[k]}</span><small>${POSN[k]}</small></div>`).join('')}</div>
+ ${L.join?'':'<div class="note">এই হরফটি পরের (বাম দিকের) হরফের সাথে জোড়া লাগে না, তাই শুরুর রূপ = একা রূপ।</div>'}
+ <h3>জোড়া লাগানো উদাহরণ</h3><div class="bigar" style="font-size:3.2rem">${demo}</div>
+ <h3>হরকতসহ</h3><div class="cells" dir="rtl">${['a','i','u'].map(v=>{const s=syl(L,v);return cellH(s)}).join('')}${['a','i','u'].map(v=>cellH(madd(L,v))).join('')}</div>
+ ${sim.length?`<h3>সাবধান! দেখতে কাছাকাছি</h3><div class="row" dir="rtl">${sim.map(x=>`<span class="chip" style="font-size:1rem"><span class="ar" style="font-size:1.6rem">${x.ar}</span> ${x.name}</span>`).join('')}</div>`:''}
+ <div class="row" style="margin-top:14px;justify-content:space-between">
+  <button class="btn sec" onclick="letterModal(LETTERS[${(L.i+27)%28}])">→ আগের</button>
+  <a class="btn out" href="#write" onclick="window._wl='${L.ar}'">✍️ লিখুন</a>
+  <button class="btn" onclick="letterModal(LETTERS[${(L.i+1)%28}])">পরের ←</button></div>`);
+}
+window.letterModal=letterModal;
+function cellH(s){return`<div class="cell" onclick="speak('${s.ar}')"><span class="ar">${s.ar}</span><small>${esc(s.bn)}</small><small class="lat">${esc(s.lat)}</small></div>`}
+function openModal(html){$('#modalRoot').innerHTML=`<div class="modal"><div class="box">${html}</div></div>`;$('#modalRoot .modal').onclick=e=>{if(e.target.classList.contains('modal'))closeModal()}}
+function closeModal(){$('#modalRoot').innerHTML=''}
+window.closeModal=closeModal;
+
+VIEWS.forms=()=>{
+ $('#main').innerHTML=`<h2>হরফের রূপ ও জোড়া লাগানো</h2>
+ <div class="card"><p>আরবি হরফ শব্দের <b>শুরুতে, মাঝখানে, শেষে</b> বা <b>একা</b> থাকলে রূপ কিছুটা বদলায়। মূল অংশ (নুকতাসহ) একই থাকে — শুধু লেজ ছোট হয় বা জোড়ার দাগ যুক্ত হয়।</p>
+ <div class="note">⚠️ এই ৬টি হরফ পরের হরফের সাথে জোড়া লাগে না: <span class="ar" style="font-size:1.6rem">ا د ذ ر ز و</span><br>তাই এদের পরে যে হরফ আসে, সেটি আবার "শুরুর" রূপে লেখা হয়।</div></div>
+ <div class="card scroll"><table class="tbl" dir="rtl"><tr><th>হরফ</th><th>একা</th><th>শুরুতে</th><th>মাঝে</th><th>শেষে</th></tr>
+ ${LETTERS.map(L=>{const F=forms(L);return`<tr onclick="letterModal(LBY['${L.ar}'])"><td><b>${L.name}</b></td><td class="ar">${F.iso}</td><td class="ar">${F.ini}</td><td class="ar">${F.med}</td><td class="ar">${F.fin}</td></tr>`}).join('')}</table></div>
+ <div class="card"><h3 style="margin-top:0">কাছাকাছি দেখতে হরফ — নুকতা দিয়ে আলাদা করুন</h3>
+ ${SIMILAR.map(g=>`<div class="row" dir="rtl" style="margin:6px 0">${g.filter(x=>LBY[x]).map(x=>`<span class="chip" style="font-size:.95rem"><span class="ar" style="font-size:1.7rem">${x}</span> ${LBY[x].name}</span>`).join('')}</div>`).join('')}</div>
+ <div class="card"><h3 style="margin-top:0">🧪 নিজে জোড়া লাগিয়ে দেখুন</h3>
+ <p>হরফে চাপ দিন — দেখুন কীভাবে জোড়া লাগে এবং প্রতিটি হরফ কোন রূপ নিচ্ছে।</p>
+ <div class="builderOut" id="bOut"></div><div id="bBreak" class="row" dir="rtl" style="justify-content:center;margin:8px 0"></div>
+ <div class="kb" id="kb">${LETTERS.map(L=>`<button data-c="${L.ar}">${L.ar}</button>`).join('')}
+ ${[['َ','যবর'],['ِ','যের'],['ُ','পেশ'],['ْ','সুকুন'],['ّ','শাদ্দা'],['ً','তানভীন']].map(m=>`<button class="mk" data-c="${m[0]}" title="${m[1]}">ـ${m[0]}</button>`).join('')}</div>
+ <div class="row" style="margin-top:8px"><button class="btn sec sm" id="bDel">⌫ মুছুন</button><button class="btn sec sm" id="bClr">সব মুছুন</button><button class="btn sm" id="bSay">🔊 শুনুন</button></div></div>
+ <div class="row"><button class="btn" onclick="startCat('formLetter',10)">রূপ চেনার টেস্ট</button><button class="btn out" onclick="startCat('formPos',10)">অবস্থান টেস্ট</button></div>`;
+ let txt='كتب';
+ const upd=()=>{$('#bOut').textContent=txt||' ';
+  const cl=[];for(const ch of txt){if(LBY[ch])cl.push(ch)}
+  $('#bBreak').innerHTML=cl.map((c,i)=>{const L=LBY[c],prev=i>0&&LBY[cl[i-1]].join,next=i<cl.length-1&&L.join;const k=prev&&next?'med':prev?'fin':next?'ini':'iso';return`<span class="chip" style="font-size:.8rem"><span class="ar" style="font-size:1.5rem">${forms(L)[k]}</span> ${POSN[k]}</span>`}).join('')};
+ $('#kb').onclick=e=>{const c=e.target.closest('button');if(!c)return;txt+=c.dataset.c;upd()};
+ $('#bDel').onclick=()=>{txt=[...txt].slice(0,-1).join('');upd()};$('#bClr').onclick=()=>{txt='';upd()};$('#bSay').onclick=()=>speak(txt);upd();
+};
+
+VIEWS.harakat=()=>{
+ $('#main').innerHTML=`<h2>হরকত — স্বরচিহ্ন</h2>
+ <div class="card"><div class="grid g-2">
+ <div class="cell"><span class="ar">بَ</span><b>যবর / ফাতহা ( َ )</b><small>হরফের উপরে ছোট তির্যক দাগ → "আ"-কার: বা</small></div>
+ <div class="cell"><span class="ar">بِ</span><b>যের / কাসরা ( ِ )</b><small>হরফের নিচে ছোট দাগ → "ই"-কার: বি</small></div>
+ <div class="cell"><span class="ar">بُ</span><b>পেশ / দাম্মা ( ُ )</b><small>উপরে ছোট "و"-এর মতো → "উ"-কার: বু</small></div></div>
+ <div class="tip">পড়ার কৌশল: ① হরফ চিনুন → ② হরকত দেখুন → ③ একসাথে উচ্চারণ করুন। যেমন <span class="ar" style="font-size:1.5rem">كَتَبَ</span> = কা + তা + বা = <b>কাতাবা</b></div></div>
+ <div class="tabs" id="htabs"><button data-v="a" class="act">যবর َ</button><button data-v="i">যের ِ</button><button data-v="u">পেশ ُ</button><button data-v="all">সব একসাথে</button></div>
+ <div class="cells" dir="rtl" id="hcells"></div>
+ <div class="card" style="margin-top:14px"><h3 style="margin-top:0">পড়ার অনুশীলন (বাম দিকে নয়, ডান থেকে পড়ুন)</h3>
+ ${['بَ تَ ثَ جَ حَ خَ','دِ ذِ رِ زِ سِ شِ','صُ ضُ طُ ظُ عُ غُ','فَ قِ كُ لَ مِ نُ','وَ هِ يُ أَ إِ أُ','كَتَبَ — ذَهَبَ — جَلَسَ','فَتَحَ — نَصَرَ — عَلِمَ'].map(r=>`<div class="ar" style="font-size:2.1rem;text-align:center;cursor:pointer" onclick="speak('${r.replace(/ — /g,' ')}')">${r}</div>`).join('')}</div>
+ <div class="row"><button class="btn" onclick="startCat('harakat',10)">হরকত টেস্ট</button><button class="btn out" onclick="startCat('harakatRev',10)">উল্টো টেস্ট</button></div>`;
+ const draw=v=>{const vs=v==='all'?['a','i','u']:[v];$('#hcells').innerHTML=LETTERS.map(L=>vs.map(x=>cellH(syl(L,x))).join('')).join('')};
+ $('#htabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#htabs button').forEach(x=>x.classList.toggle('act',x===b));draw(b.dataset.v)};draw('a');
+};
+
+VIEWS.rules=()=>{
+ const R={
+ tanween:{t:'তানভীন',h:`<p>দুই যবর ( ً ), দুই যের ( ٍ ), দুই পেশ ( ٌ ) — শেষে একটি <b>"ন"</b> যোগ হয়।</p><div class="grid g-2"><div class="cell"><span class="ar">بًا</span>বান</div><div class="cell"><span class="ar">بٍ</span>বিন</div><div class="cell"><span class="ar">بٌ</span>বুন</div></div><div class="note">দুই যবরের পরে সাধারণত একটি আলিফ লেখা থাকে (بًا), তবে সেটি পড়া হয় না।</div>`,fn:tanw,cat:'tanween'},
+ sukun:{t:'সুকুন / জযম',h:`<p>সুকুন ( ْ ) মানে হরফে কোনো স্বর নেই — আগের হরফের সাথে মিলিয়ে <b>থেমে</b> পড়ুন (বাংলার হসন্ত ্-এর মতো)।</p><div class="grid g-2"><div class="cell"><span class="ar">أَبْ</span>আব্</div><div class="cell"><span class="ar">قُلْ</span>ক্বুল্</div><div class="cell"><span class="ar">مَسْجِدٌ</span>মাসজিদুন</div></div><div class="tip">وْ ও يْ-এর আগে যবর থাকলে মিলে যায়: أَوْ = আও, أَيْ = আই (লীন হরফ)।</div>`,fn:sukun,cat:'sukun'},
+ shadda:{t:'তাশদীদ',h:`<p>তাশদীদ / শাদ্দা ( ّ ) মানে হরফটি <b>দুইবার</b> পড়া হয় — প্রথমবার সুকুনসহ, তারপর হরকতসহ (বাংলার যুক্তবর্ণের মতো)।</p><div class="grid g-2"><div class="cell"><span class="ar">رَبَّ</span>রব্বা</div><div class="cell"><span class="ar">أُمٌّ</span>উম্মুন</div><div class="cell"><span class="ar">جَنَّةٌ</span>জান্নাতুন</div></div>`,fn:shadda,cat:'shadda'},
+ madd:{t:'মাদ্দ (টেনে পড়া)',h:`<p>তিনটি মাদ্দের হরফ: <b>যবরের পরে ا</b>, <b>যেরের পরে সাকিন ي</b>, <b>পেশের পরে সাকিন و</b> — এক আলিফ (প্রায় ২ হরকত) পরিমাণ টেনে পড়ুন।</p><div class="grid g-2"><div class="cell"><span class="ar">بَا</span>বা-</div><div class="cell"><span class="ar">بِي</span>বী</div><div class="cell"><span class="ar">بُو</span>বূ</div></div><div class="tip">খাড়া যবর ( ٰ ) ও খাড়া যেরও টেনে পড়া হয়: <span class="ar" style="font-size:1.5rem">الرَّحْمَٰنِ</span> = আর-রাহমা-নি</div>`,fn:madd,cat:'madd'},
+ special:{t:'বিশেষ নিয়ম',h:`<h3>লাম-আলিফ</h3><p>ل + ا মিলে বিশেষ রূপ: <span class="ar" style="font-size:2rem">لا</span> = লা। হরকতসহ: <span class="ar" style="font-size:2rem">لَا</span></p>
+ <h3>তা মারবুতা ( ة / ـة )</h3><p>শব্দের শেষে গোল "তা"। মিলিয়ে পড়লে <b>"ত"</b>, থামলে <b>"হ"</b>: <span class="ar" style="font-size:1.8rem">رَحْمَةٌ</span> = রাহমাতুন / থামলে রাহমাহ্।</p>
+ <h3>হামযা ( ء أ إ ؤ ئ )</h3><p>হামযা হলো থেমে-যাওয়া "আ/ই/উ" ধ্বনি। আলিফের উপরে বা নিচে, কখনো ওয়াও বা ইয়ার উপরে বসে।</p>
+ <h3>আলিফ-লাম (الـ) — শামসি ও কামারি</h3>
+ <p><b>কামারি</b> (চাঁদ) হরফের আগে ل পড়া হয়: <span class="ar" style="font-size:1.8rem">الْقَمَرُ</span> = আলক্বামারু</p>
+ <p><b>শামসি</b> (সূর্য) হরফের আগে ل নীরব, পরের হরফে তাশদীদ: <span class="ar" style="font-size:1.8rem">الشَّمْسُ</span> = আশশামসু</p>
+ <div class="note">শামসি হরফ (১৪টি): <span class="ar" style="font-size:1.6rem">${LETTERS.filter(L=>L.sh).map(L=>L.ar).join(' ')}</span><br>বাকি ১৪টি কামারি: <span class="ar" style="font-size:1.6rem">${LETTERS.filter(L=>!L.sh).map(L=>L.ar).join(' ')}</span></div>
+ <h3>ওয়াকফ (থামা)</h3><p>বাক্য বা আয়াতের শেষে থামলে শেষ হরকত সুকুন হয়ে যায়; দুই যবর ( ًا ) থামলে "আ-" হয়: <span class="ar" style="font-size:1.6rem">عِلْمًا</span> → ইলমা-</p>`,cat:'shamsi'}};
+ $('#main').innerHTML=`<h2>পড়ার নিয়মাবলি</h2><div class="tabs" id="rtabs">${Object.keys(R).map((k,i)=>`<button data-k="${k}" class="${i?'':'act'}">${R[k].t}</button>`).join('')}</div><div id="rbody"></div>`;
+ const draw=k=>{const r=R[k];let cells='';if(r.fn){const it=[];LETTERS.forEach(L=>['a','i','u'].forEach(v=>{const s=r.fn(L,v);if(s)it.push(cellH(s))}));cells=`<h3>সব হরফে অনুশীলন (চাপ দিলে শুনবেন)</h3><div class="cells" dir="rtl">${it.join('')}</div>`}
+  $('#rbody').innerHTML=`<div class="card">${r.h}</div>${cells}<div class="row" style="margin-top:12px"><button class="btn" onclick="startCat('${r.cat}',10)">${CATBY[r.cat].t} — টেস্ট দিন</button></div>`};
+ $('#rtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#rtabs button').forEach(x=>x.classList.toggle('act',x===b));draw(b.dataset.k)};draw('tanween');
+};
+
+VIEWS.words=()=>{
+ $('#main').innerHTML=`<h2>শব্দ ও বাক্য পড়া</h2>
+ <div class="tip">প্রথমে নিজে পড়ার চেষ্টা করুন, তারপর চাপ দিয়ে উচ্চারণ ও অর্থ দেখুন।</div>
+ <div class="row" style="margin-bottom:8px"><label><input type="checkbox" id="hideAns"> উত্তর লুকান (নিজেকে যাচাই)</label></div>
+ <div class="grid g-2" id="wgrid">${WORDS.map((w,i)=>`<div class="wordcard" data-i="${i}"><span class="ar">${w.ar}</span><div class="ans"><b>${w.bn}</b><small>${w.lat} — ${w.mean}</small></div></div>`).join('')}</div>
+ <h3>কুরআনের ছোট বাক্য ও দোয়া</h3><div class="card" style="padding:0">${PHRASES.map(p=>`<div class="phrase" onclick="speak(this.dataset.t)" data-t="${p.ar}"><span class="ar">${p.ar}</span><div class="ans"><b>${p.bn}</b><br><small style="color:var(--mut)">${p.mean}</small></div></div>`).join('')}</div>
+ <div class="row"><button class="btn" onclick="startCat('wordRead',10)">শব্দ পড়ার টেস্ট</button><button class="btn out" onclick="startCat('phrase',10)">বাক্য টেস্ট</button></div>`;
+ $('#wgrid').onclick=e=>{const c=e.target.closest('.wordcard');if(!c)return;const w=WORDS[c.dataset.i];speak(w.ar);c.querySelector('.ans').classList.remove('hide')};
+ $('#hideAns').onchange=e=>document.querySelectorAll('.ans').forEach(a=>a.classList.toggle('hide',e.target.checked));
+};
+
+VIEWS.write=()=>{
+ let L=LBY[window._wl]||LETTERS[1],fk='iso',guide=true;window._wl=null;
+ $('#main').innerHTML=`<h2>✍️ লেখা অনুশীলন</h2>
+ <p>হালকা ছাপের উপর আঙুল/মাউস দিয়ে লিখুন। আরবি লেখা <b>ডান থেকে বামে</b> — নুকতা সবশেষে দিন।</p>
+ <div class="row"><select id="wl" style="font:inherit;padding:8px;border-radius:10px;flex:1">${LETTERS.map(x=>`<option value="${x.ar}" ${x===L?'selected':''}>${x.ar}  ${x.name}</option>`).join('')}
+ <optgroup label="শব্দ">${WORDS.slice(0,30).map(w=>`<option value="w:${w.ar}">${w.ar} — ${w.bn}</option>`).join('')}</optgroup></select></div>
+ <div class="tabs" id="wf" style="margin-top:8px">${Object.keys(POSN).map(k=>`<button data-k="${k}" class="${k===fk?'act':''}">${POSN[k]}</button>`).join('')}</div>
+ <canvas id="pad" width="800" height="600"></canvas>
+ <div class="row" style="justify-content:center"><button class="btn sec" id="wclr">🧽 মুছুন</button><button class="btn sec" id="wg">👁️ ছাপ লুকান</button><button class="btn sec" id="wprev">→</button><button class="btn" id="wnext">পরের ←</button></div>`;
+ const cv=$('#pad'),ctx=cv.getContext('2d');let txt='';
+ const setTxt=()=>{const v=$('#wl').value;if(v.startsWith('w:')){txt=v.slice(2);$('#wf').classList.add('hide')}else{L=LBY[v];txt=forms(L)[fk];$('#wf').classList.remove('hide')}};
+ const bg=()=>{ctx.clearRect(0,0,800,600);ctx.strokeStyle='#e2e8f0';ctx.lineWidth=2;[200,400].forEach(y=>{ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(800,y);ctx.stroke()});
+  if(guide){ctx.fillStyle='rgba(15,118,110,.18)';const sz=txt.length>3?150:300;ctx.font=`${sz}px Amiri, 'Noto Naskh Arabic', serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';ctx.fillText(txt,400,320)}};
+ const redraw=()=>{setTxt();bg()};
+ let drawing=false;const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*800/r.width,(e.clientY-r.top)*600/r.height]};
+ cv.onpointerdown=e=>{drawing=true;cv.setPointerCapture(e.pointerId);const[x,y]=pos(e);ctx.beginPath();ctx.moveTo(x,y);ctx.strokeStyle='#111827';ctx.lineWidth=14;ctx.lineCap='round';ctx.lineJoin='round'};
+ cv.onpointermove=e=>{if(!drawing)return;const[x,y]=pos(e);ctx.lineTo(x,y);ctx.stroke()};
+ cv.onpointerup=cv.onpointercancel=()=>drawing=false;
+ $('#wl').onchange=redraw;$('#wclr').onclick=bg;$('#wg').onclick=()=>{guide=!guide;bg()};
+ $('#wf').onclick=e=>{const b=e.target.closest('button');if(!b)return;fk=b.dataset.k;document.querySelectorAll('#wf button').forEach(x=>x.classList.toggle('act',x===b));redraw()};
+ const mv=d=>{const s=$('#wl');s.selectedIndex=(s.selectedIndex+d+s.options.length)%s.options.length;redraw()};
+ $('#wnext').onclick=()=>mv(1);$('#wprev').onclick=()=>mv(-1);
+ (document.fonts?document.fonts.load('100px Amiri'):Promise.resolve()).then(redraw,redraw);
+};
+
+/* ======================= টেস্ট সেন্টার ======================= */
+const SETSZ=10;
+function catSets(cid){return sshuffle(bankOf(cid),cid.length*977+13)}
+VIEWS.tests=()=>{
+ const st=stats();const nSets=CATS.reduce((a,c)=>a+Math.ceil(bankOf(c.id).length/SETSZ),0);
+ const wrong=Object.keys(S.q).filter(id=>S.q[id].last===0).length;
+ const groups=[...new Set(CATS.map(c=>c.g))];
+ $('#main').innerHTML=`<h2>📝 টেস্ট সেন্টার</h2>
+ <div class="stat"><div><b>${bn(BANK.length)}</b>মোট প্রশ্ন</div><div><b>${bn(nSets)}</b>টেস্ট সেট</div><div><b>${bn(st.mastered)}</b>সঠিক হয়েছে</div></div>
+ <div class="card" style="margin-top:12px"><h3 style="margin-top:0">দ্রুত শুরু</h3><div class="row">
+  <button class="btn" onclick="smartQuiz()">🎯 স্মার্ট অনুশীলন (২০)</button>
+  <button class="btn out" onclick="mixQuiz(20)">🎲 মিশ্র (২০)</button>
+  <button class="btn out" onclick="freshDecode(20)">🧠 নতুন অজানা শব্দ (২০)</button>
+  <button class="btn ${wrong?'':'sec'}" ${wrong?'':'disabled'} onclick="wrongQuiz()">❌ ভুলগুলো আবার (${bn(wrong)})</button></div></div>
+ ${groups.map(g=>`<h3>${g}</h3>`+CATS.filter(c=>c.g===g).map(c=>{
+  const qs=catSets(c.id),done=qs.filter(q=>S.q[q.id]&&S.q[q.id].ok).length,n=Math.ceil(qs.length/SETSZ);
+  const dis=c.voice&&!voiceOK();
+  return`<details class="card catcard"><summary><span>${c.ic} ${c.t}</span><span class="chip">${bn(done)}/${bn(qs.length)}</span></summary>
+  <div class="mini"><i style="width:${done*100/qs.length}%"></i></div>
+  ${dis?'<div class="note">এই ডিভাইসে আরবি ভয়েস নেই — অডিও টেস্ট চলবে না।</div>':''}
+  <div class="row" style="margin-top:8px"><button class="btn sm" ${dis?'disabled':''} onclick="startCat('${c.id}',10)">এলোমেলো ১০টি</button><button class="btn sm out" ${dis?'disabled':''} onclick="startCat('${c.id}',0)">সবগুলো (${bn(qs.length)})</button></div>
+  <div class="setgrid">${Array.from({length:n},(_,i)=>{const b=S.sets[c.id+':'+i];return`<button class="set ${b==null?'':b>=80?'p':'f'}" ${dis?'disabled':''} onclick="startSet('${c.id}',${i})"><b>${bn(i+1)}</b>${b==null?'সেট':bn(b)+'%'}</button>`}).join('')}</div></details>`}).join('')).join('')}`;
+};
+window.startSet=(cid,i)=>{const qs=catSets(cid).slice(i*SETSZ,i*SETSZ+SETSZ);runQuiz(qs,`${CATBY[cid].t} — সেট ${bn(i+1)}`,{setKey:cid+':'+i})};
+window.startCat=(cid,n)=>{let qs=shuffle(bankOf(cid));if(n)qs=qs.slice(0,n);runQuiz(qs,CATBY[cid].t)};
+const usable=()=>BANK.filter(q=>!CATBY[q.cat].voice||voiceOK());
+window.mixQuiz=n=>runQuiz(shuffle(usable()).slice(0,n),'মিশ্র টেস্ট');
+window.wrongQuiz=()=>runQuiz(shuffle(BANK.filter(q=>S.q[q.id]&&S.q[q.id].last===0)).slice(0,20),'ভুলগুলো আবার');
+window.smartQuiz=()=>{const u=usable();const wr=shuffle(u.filter(q=>S.q[q.id]&&S.q[q.id].last===0)),un=u.filter(q=>!S.q[q.id]);
+ // সহজ থেকে কঠিন ক্রমে নতুন প্রশ্ন
+ const order=CATS.map(c=>c.id);un.sort((a,b)=>order.indexOf(a.cat)-order.indexOf(b.cat));
+ const pick=wr.slice(0,8).concat(un.slice(0,40).sort(()=>Math.random()-.5)).slice(0,20);
+ const rest=shuffle(u).filter(q=>!pick.includes(q));runQuiz(shuffle(pick.concat(rest).slice(0,20)),'স্মার্ট অনুশীলন')};
+
+function runQuiz(qs,title,opt={}){
+ if(!qs.length){alert('কোনো প্রশ্ন নেই।');return}
+ let i=0,score=0,decT=0,decOk=0;const wrong=[];if(location.hash!=='#tests')history.pushState(null,'','#tests');
+ const m=$('#main');
+ const show=()=>{
+  const q=qs[i];const o=shuffle(q.o);
+  m.innerHTML=`<div class="card"><div class="qhead"><span>${esc(title)}</span><span>${bn(i+1)}/${bn(qs.length)} · ✅ ${bn(score)}</span></div>
+  <div class="pbar"><i style="width:${i*100/qs.length}%"></i></div>
+  <div class="qprompt">${esc(q.p)}</div>
+  ${q.say?`<div style="text-align:center;margin:18px"><button class="btn" id="play" style="font-size:2rem;padding:14px 26px">🔊</button></div>`:q.bigT?`<div class="qbig txt">${esc(q.bigT)}</div>`:`<div class="qbig ${q.long?'long':''}">${q.big}</div>`}
+  <div class="opts">${o.map((t,k)=>`<button class="opt ${q.oa?'ar':''} ${(q.wide||(!q.oa&&t.length>22))?'wide':''}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+  <div id="fb"></div></div>
+  <div class="row"><button class="btn sec sm" onclick="if(confirm('টেস্ট শেষ করবেন?')){location.hash='#tests';route()}">✕ বন্ধ</button></div>`;
+  if(q.say){speak(q.say);$('#play').onclick=()=>speak(q.say)}
+  let answered=false;
+  const answer=btn=>{if(answered)return;answered=true;const ok=btn.dataset.t===q.a;
+   m.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.t===q.a)b.classList.add('ok')});
+   if(!ok){btn.classList.add('bad');wrong.push(q)}else score++;
+   if(q.cat==='decode'||q.cat==='decodeRev'){decT++;if(ok)decOk++}
+   if(!q.nostat){const r=S.q[q.id]||{ok:0,no:0};ok?r.ok++:r.no++;r.last=ok?1:0;S.q[q.id]=r;save()}
+   {$('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?'✅ সঠিক!':'❌ ভুল। সঠিক উত্তর: '+esc(q.a)}<div style="font-weight:400;margin-top:4px">${esc(q.x||'')}</div></div>
+   <div style="text-align:center;margin-top:10px"><button class="btn" id="nx">${i+1<qs.length?'পরবর্তী →':'ফলাফল দেখুন'}</button></div>`;$('#nx').onclick=next;$('#nx').scrollIntoView({block:'nearest',behavior:'smooth'})}
+   if(q.big&&ok)speak(q.big.replace(/ـ/g,''));
+  };
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(b));
+  quizKey=e=>{const n=parseInt(e.key);if(n>=1&&n<=o.length&&!answered)answer(m.querySelectorAll('.opt')[n-1]);else if(e.key==='Enter'&&answered)next()};
+ };
+ const next=()=>{i++;if(i<qs.length)show();else done()};
+ const done=()=>{quizKey=null;const pct=Math.round(score*100/qs.length),dp=decT?Math.round(decOk*100/decT):100;let pass=pct>=80;
+  if(opt.setKey)S.sets[opt.setKey]=Math.max(S.sets[opt.setKey]||0,pct);
+  if(opt.level!=null){S.levels[opt.level]=Math.max(S.levels[opt.level]||0,pct)}
+  if(opt.exam){pass=pct>=80&&dp>=80;S.final=S.final||{};S.final.best=Math.max(S.final.best||0,pct);if(pass){S.final.passed=1;S.final.dec=dp;S.final.date=new Date().toLocaleDateString('bn-BD')}}
+  save();
+  m.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:3rem">${pct>=90?'🏆':pct>=80?'🎉':pct>=50?'👍':'💪'}</div>
+  <h2>${esc(title)} — ফলাফল</h2><div style="font-size:2.2rem;font-weight:700;color:${pass?'var(--ok)':'var(--warn)'}">${bn(score)}/${bn(qs.length)} (${bn(pct)}%)</div>
+  ${decT?`<p>অজানা শব্দ পড়া: <b>${bn(decOk)}/${bn(decT)} (${bn(dp)}%)</b></p>`:''}
+  <p>${pass?'চমৎকার! আপনি এই অংশ ভালোভাবে শিখেছেন।':'আরেকটু অনুশীলন করুন — ভুলগুলো নিচে দেখুন।'}</p>
+  ${opt.level!=null?(pass?(opt.level+1<LEVELS.length?`<p>🔓 লেভেল ${bn(opt.level+2)} খুলে গেছে!</p>`:'<p>🔓 চূড়ান্ত পরীক্ষা খুলে গেছে!</p>')+'<a class="btn" href="#levels">লেভেলে যান</a>':'<p>পরের লেভেল খুলতে ৮০% লাগবে।</p>'):''}
+  ${opt.exam?(pass?'<a class="btn" href="#exam">🎓 সনদ দেখুন</a>':'<p>পাস করতে মোট ৮০% এবং অজানা শব্দে ৮০% লাগবে।</p>'):''}
+  <div class="row" style="justify-content:center"><button class="btn" id="again">আবার দিন</button><a class="btn out" href="#tests">টেস্ট সেন্টার</a></div></div>
+  ${wrong.length?`<h3>ভুল উত্তরগুলো</h3>${wrong.map(q=>`<div class="card"><div>${esc(q.p)}</div>${q.big?`<div class="ar" style="font-size:2.2rem;text-align:center">${q.big}</div>`:q.bigT?`<b>${esc(q.bigT)}</b>`:''}<div>সঠিক: <b class="${q.oa?'ar':''}" style="${q.oa?'font-size:1.8rem':''}">${esc(q.a)}</b></div><small style="color:var(--mut)">${esc(q.x||'')}</small></div>`).join('')}`:''}`;
+  $('#again').onclick=()=>runQuiz(shuffle(qs),title,opt);window.scrollTo(0,0)};
+ show();
+}
+window.runQuiz=runQuiz;
+
+/* ======================= চূড়ান্ত পরীক্ষা ======================= */
+const LEVELS=[
+ {t:'হরফ চেনা',lesson:'letters',cats:{letterName:8,nameLetter:6,similar:6}},
+ {t:'হরফের রূপ ও জোড়া',lesson:'forms',cats:{formLetter:10,formPos:5,joinRule:5}},
+ {t:'হরকত',lesson:'harakat',cats:{harakat:14,harakatRev:6}},
+ {t:'তানভীন, মাদ্দ, সুকুন, তাশদীদ',lesson:'rules',cats:{tanween:5,madd:5,sukun:5,shadda:5,shamsi:3}},
+ {t:'শব্দ পড়া',lesson:'words',cats:{wordRead:10,wordRev:5,wordFirst:3,wordLast:2}},
+ {t:'অজানা শব্দ পড়া',lesson:'tests',fresh:20},
+ {t:'বাক্য ও আয়াত',lesson:'words',cats:{phrase:10,decode:10}}
+];
+S.levels=S.levels||{};
+const lvPassed=i=>(S.levels[i]||0)>=80;
+const lvOpen=i=>i===0||lvPassed(i-1);
+VIEWS.levels=()=>{
+ const n=LEVELS.filter((_,i)=>lvPassed(i)).length;
+ $('#main').innerHTML=`<h2>📈 লেভেল — ধাপে ধাপে নিশ্চিত শেখা</h2>
+ <div class="tip">প্রতিটি লেভেলে <b>৮০%</b> পেলে পরের লেভেল খুলবে। সব লেভেল পাস করলে চূড়ান্ত পরীক্ষা খুলবে। এভাবে প্রতিটি ধাপ নিশ্চিত না করে সামনে যাওয়া যায় না।</div>
+ <div class="pbar"><i style="width:${n*100/LEVELS.length}%"></i></div><p style="text-align:center;margin-top:-6px">${bn(n)}/${bn(LEVELS.length)} লেভেল সম্পন্ন</p>
+ ${LEVELS.map((L,i)=>{const op=lvOpen(i),ps=lvPassed(i),b=S.levels[i];const cnt=L.fresh||Object.values(L.cats).reduce((a,c)=>a+c,0);
+ return`<div class="step" style="${op?'':'opacity:.55'}"><div class="n" style="background:${ps?'var(--ok)':op?'var(--pri)':'#9ca3af'}">${ps?'✓':op?bn(i+1):'🔒'}</div>
+ <div style="flex:1"><b>লেভেল ${bn(i+1)}: ${L.t}</b><p>${bn(cnt)}টি প্রশ্ন${b!=null?' · সর্বোচ্চ '+bn(b)+'%':''}${L.fresh?' · প্রতিবার নতুন শব্দ':''}</p>
+ <div class="row"><a class="btn sm sec" href="#${L.lesson}">পড়ুন</a><button class="btn sm" ${op?'':'disabled'} onclick="startLevel(${i})">${ps?'আবার দিন':'লেভেল টেস্ট'}</button></div></div></div>`}).join('')}
+ <a class="step" href="#exam"><div class="n" style="background:${n===LEVELS.length?'var(--warn)':'#9ca3af'}">🎓</div><div><b>চূড়ান্ত পরীক্ষা</b><p>${n===LEVELS.length?'খোলা আছে!':'সব লেভেল পাস করলে খুলবে'}</p></div></a>`;
+};
+window.startLevel=i=>{const L=LEVELS[i];if(!lvOpen(i))return;let qs=[];
+ if(L.fresh){const s=Date.now()%1e9;qs=genDecode(L.fresh/2,s,false,1).concat(genDecode(L.fresh/2,s+31,true,1)).map((q,k)=>Object.assign(q,{id:'lv_'+k}))}
+ else Object.entries(L.cats).forEach(([c,n])=>qs=qs.concat(shuffle(bankOf(c)).slice(0,n)));
+ runQuiz(shuffle(qs),`লেভেল ${bn(i+1)}: ${L.t}`,{level:i})};
+VIEWS.exam=()=>{
+ const f=S.final||{};const allOk=LEVELS.every((_,i)=>lvPassed(i));
+ $('#main').innerHTML=`<h2>🎓 চূড়ান্ত পরীক্ষা — আরবি পড়া নিশ্চিতকরণ</h2>
+ ${f.passed?`<div class="cert"><div class="ar" style="font-size:2.4rem">شَهَادَةٌ</div><h2>সনদপত্র</h2><p>এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, আপনি ৭টি লেভেল এবং চূড়ান্ত পরীক্ষায় উত্তীর্ণ হয়েছেন — যার মধ্যে আগে কখনো না দেখা <b>অজানা শব্দ</b> শুধু হরফ ও হরকত দেখে নির্ভুলভাবে পড়াও অন্তর্ভুক্ত।</p>
+ <div style="font-size:1.4rem;font-weight:700;color:var(--pri)">✅ আপনি আরবি পড়তে পারেন!</div><p>সর্বোচ্চ নম্বর: ${bn(f.best)}% · অজানা শব্দ: ${bn(f.dec||0)}% · তারিখ: ${esc(f.date||'')}${S.spoken?` · উচ্চারণ যাচাই: ${bn(S.spoken)}টি সঠিক`:''}</p><div class="ar" style="font-size:1.8rem">بَارَكَ اللَّهُ فِيكَ</div></div>`:''}
+ <div class="card"><p>এই পরীক্ষায় <b>৫০টি</b> প্রশ্ন: সব অধ্যায় থেকে ৩০টি + প্রতিবার নতুন করে তৈরি <b>২০টি অজানা শব্দ</b> (মুখস্থ করে পাস করা যাবে না)।</p>
+ <p>উত্তীর্ণ হতে লাগবে: <b>মোট ৮০%+</b> এবং <b>অজানা শব্দ অংশে আলাদাভাবে ৮০%+</b>।</p>
+ ${f.best!=null?`<p>আপনার সর্বোচ্চ: <b>${bn(f.best)}%</b></p>`:''}
+ ${allOk?`<button class="btn" onclick="startExam()" style="width:100%;font-size:1.1rem">পরীক্ষা শুরু করুন</button>`
+ :`<div class="note">🔒 আগে সব লেভেল পাস করুন (${bn(LEVELS.filter((_,i)=>lvPassed(i)).length)}/${bn(LEVELS.length)})।</div><a class="btn" href="#levels" style="width:100%;text-align:center">লেভেলে যান</a>`}</div>`;
+};
+window.startExam=()=>{
+ if(!LEVELS.every((_,i)=>lvPassed(i)))return;
+ const plan={letterName:2,similar:2,formLetter:3,formPos:1,joinRule:1,harakat:4,harakatRev:2,tanween:2,madd:2,sukun:2,shadda:2,shamsi:1,wordRead:3,phrase:3};
+ let qs=[];Object.entries(plan).forEach(([c,n])=>qs=qs.concat(shuffle(bankOf(c)).slice(0,n)));
+ const s=Date.now()%1e9;qs=qs.concat(genDecode(12,s,false,1).concat(genDecode(8,s+5,true,1)).map((q,k)=>Object.assign(q,{id:'ex_'+k})));
+ runQuiz(shuffle(qs),'চূড়ান্ত পরীক্ষা',{exam:1});
+};
+
+/* ======================= পড়ে শোনান (মাইক্রোফোন) ======================= */
+S.spoken=S.spoken||0;
+const normAr=s=>strip(s).replace(/[ـ\s]/g,'').replace(/ة/g,'ه').replace(/ى/g,'ي');
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+VIEWS.readaloud=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const items=shuffle(WORDS.map(w=>({ar:w.ar,bn:w.bn,mean:w.mean})).concat(PHRASES.slice(8)));let k=0;
+ $('#main').innerHTML=`<h2>🎤 পড়ে শোনান — উচ্চারণ যাচাই</h2>
+ <div class="tip">শব্দটি দেখে <b>নিজে জোরে পড়ুন</b>। ডিভাইস আপনার উচ্চারণ শুনে মিলিয়ে দেখবে। (ইন্টারনেট ও মাইক্রোফোন অনুমতি লাগবে; Android Chrome-এ সবচেয়ে ভালো কাজ করে।)</div>
+ ${SR?'':'<div class="note">এই ব্রাউজারে কণ্ঠ শনাক্তকরণ নেই। "উত্তর দেখুন" চেপে নিজে মিলিয়ে নিন।</div>'}
+ <div class="card" style="text-align:center"><div class="qbig long" id="raW"></div>
+ <div class="row" style="justify-content:center">${SR?'<button class="btn" id="raMic" style="font-size:1.2rem">🎤 পড়ুন</button>':''}<button class="btn sec" id="raShow">উত্তর দেখুন</button><button class="btn out" id="raNext">পরের →</button></div>
+ <div id="raRes"></div><p style="color:var(--mut)">সঠিক উচ্চারণ: <b>${''}<span id="raCnt">${bn(S.spoken)}</span></b>টি</p></div>`;
+ const show=()=>{$('#raW').textContent=items[k].ar;$('#raRes').innerHTML=''};
+ $('#raShow').onclick=()=>{const it=items[k];$('#raRes').innerHTML=`<div class="fb ok">${esc(it.bn)} — ${esc(it.mean)}</div>`;speak(it.ar)};
+ $('#raNext').onclick=()=>{k=(k+1)%items.length;show()};
+ if(SR)$('#raMic').onclick=()=>{const r=new SR();r.lang='ar-SA';r.maxAlternatives=5;r.interimResults=false;
+  $('#raRes').innerHTML='<div class="fb">🎙️ শুনছি... এখন পড়ুন</div>';
+  r.onresult=e=>{const t=normAr(items[k].ar);const alts=Array.from(e.results[0]).map(a=>a.transcript);
+   const best=Math.min(...alts.map(a=>{const n=normAr(a);return n.includes(t)?0:lev(n,t)/Math.max(t.length,1)}));
+   const ok=best<=.25;if(ok){S.spoken++;save();$('#raCnt').textContent=bn(S.spoken)}
+   $('#raRes').innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?'✅ চমৎকার! সঠিক পড়েছেন।':'❌ মেলেনি, আবার চেষ্টা করুন।'}<div style="font-weight:400">শোনা গেছে: <span class="ar" style="font-size:1.4rem">${esc(alts[0]||'')}</span><br>সঠিক: ${esc(items[k].bn)}</div></div>`};
+  r.onerror=e=>$('#raRes').innerHTML=`<div class="fb bad">সমস্যা: ${esc(e.error)} — মাইক্রোফোন অনুমতি/ইন্টারনেট দেখুন।</div>`;
+  r.start()};
+ show();
+};
+
+/* ======================= অগ্রগতি ======================= */
+VIEWS.progress=()=>{
+ const st=stats();
+ $('#main').innerHTML=`<h2>📊 আমার অগ্রগতি</h2>
+ <div class="stat"><div><b>${bn(st.mastered)}/${bn(st.total)}</b>প্রশ্নে সঠিক</div><div><b>${bn(st.att)}</b>মোট উত্তর</div><div><b>${bn(st.acc)}%</b>নির্ভুলতা</div><div><b>${bn(Object.keys(S.letters).length)}/২৮</b>হরফ দেখা</div></div>
+ <div class="card" style="margin-top:12px">${CATS.map(c=>{const qs=bankOf(c.id),d=qs.filter(q=>S.q[q.id]&&S.q[q.id].ok).length,p=Math.round(d*100/qs.length);
+  return`<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><span>${c.ic} ${c.t}</span><span>${bn(p)}%</span></div><div class="mini"><i style="width:${p}%;background:${p>=80?'var(--ok)':p>=40?'var(--warn)':'var(--bad)'}"></i></div></div>`}).join('')}</div>
+ <div class="card"><b>চূড়ান্ত পরীক্ষা:</b> ${S.final&&S.final.passed?'✅ উত্তীর্ণ ('+bn(S.final.best)+'%)':S.final?'সর্বোচ্চ '+bn(S.final.best)+'% — এখনো উত্তীর্ণ হননি':'এখনো দেননি'}</div>
+ <button class="btn sec" onclick="if(confirm('সব অগ্রগতি মুছে ফেলবেন?')){localStorage.removeItem(KEY);location.reload()}">🗑️ অগ্রগতি রিসেট</button>`;
+};
+
+route();
+</script>
+</body>
+</html>
